@@ -182,6 +182,14 @@ def test_stateful_data_loader_counts_by_itself(workers: int, stop: int) -> None:
     assert len(received) in (126, 189)
 
 
+def test_uneven_ranks_can_get_an_empty_batch() -> None:
+    run = TrainingRun(9, 7, batch_size=2, world_size=4, remainder="uneven")
+    sampler = LineageBatchSampler(run, rank=3)
+    loader = DataLoader(Numbers(9), batch_sampler=sampler, collate_fn=tuple)
+    assert list(loader) == expected(run, 0, 2, rank=3)
+    assert run.batch(1, rank=3) == ()
+
+
 def test_rejects_a_missing_or_impossible_rank() -> None:
     run = make_run(world_size=2)
     with pytest.raises(ValueError, match="rank is required"):

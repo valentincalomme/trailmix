@@ -1,6 +1,5 @@
 """The array lookups must agree with the single lookups, which other tests cover."""
 
-import subprocess
 import sys
 from typing import Any
 
@@ -125,18 +124,10 @@ def test_schedules_reject_impossible_requests() -> None:
             run.permutations.schedule(*arguments)
 
 
-def test_numpy_is_only_needed_for_arrays() -> None:
-    code = """
-import sys
-sys.modules["numpy"] = None
-from trailmix import TrainingRun
-run = TrainingRun(5000, seed=1, batch_size=4)
-run.locate(3)
-try:
-    run.schedule(0, 1)
-except ImportError as error:
-    assert "trailmix[numpy]" in str(error)
-else:
-    raise AssertionError
-"""
-    subprocess.run([sys.executable, "-c", code], check=True)
+def test_numpy_is_only_needed_for_arrays(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "numpy", None)
+    monkeypatch.delitem(sys.modules, "trailmix.arrays", raising=False)
+    run = TrainingRun(5000, seed=1, batch_size=4)
+    assert run.when(run.batch(3, rank=0)[0], epoch=0)[0].step == 3
+    with pytest.raises(ImportError, match=r"trailmix\[numpy\]"):
+        run.schedule(0, 1)
