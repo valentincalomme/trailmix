@@ -1,6 +1,6 @@
 # trailmix
 
-Ask which items your model saw at any training step, and when it saw a given item. The answers are computed from a few integers, without a log and without a stored list of indices.
+A Python package that tells you which items your model saw at any training step, and when it saw a given item. The answers are computed from a few integers, without a log and without a stored list of indices.
 
 ## Prior art
 

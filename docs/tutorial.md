@@ -2,7 +2,7 @@
 
 In this tutorial you train a very small model on data with one faulty record. The loss jumps, and you use trailmix to find out which record caused it and which checkpoints it reached. No indices are logged at any point.
 
-It takes about ten minutes and needs only trailmix.
+It takes about ten minutes. The only package you need is `trailmix`.
 
 ## 1. Make a dataset with a fault
 

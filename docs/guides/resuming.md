@@ -70,7 +70,7 @@ An audit often happens long after training. `from_state_dict` rebuilds the run w
 
 ## When a state is refused
 
-Loading a state into a run with a different order would silently change the data the model sees. trailmix raises a `ValueError` instead.
+Loading a state into a run with a different order would silently change the data the model sees. The package raises a `ValueError` instead.
 
 For example, the dataset has grown since the state was saved:
 

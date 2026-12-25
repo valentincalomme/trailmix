@@ -52,6 +52,6 @@ Each epoch has another order, so it is not always the same items that are repeat
 
 [Use it with PyTorch](pytorch.md) shows how to connect a run to a `DataLoader`.
 
-The default divides the positions of an epoch in the same way as PyTorch's `DistributedSampler` followed by a `DataLoader`. The order of the items itself is different, because trailmix does not use PyTorch's random generator. Switching an existing run to trailmix therefore changes its order.
+The default divides the positions of an epoch in the same way as PyTorch's `DistributedSampler` followed by a `DataLoader`. The order of the items itself is different, because the package does not use PyTorch's random generator. Switching an existing run to trailmix therefore changes its order.
 
 [Steps, ranks and resuming](../steps-and-ranks.md) gives the reasons behind this division.

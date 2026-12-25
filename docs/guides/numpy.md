@@ -1,6 +1,6 @@
 # Look up many items with NumPy
 
-Python works through items one by one. With NumPy, trailmix computes thousands at once. This needs the extra `numpy`:
+Python works through items one by one. With NumPy, the package computes thousands at once. This needs the extra `numpy`:
 
 === "uv"
 

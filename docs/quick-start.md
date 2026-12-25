@@ -2,7 +2,7 @@
 
 ## Install
 
-trailmix needs Python 3.10 or newer. It is not on PyPI yet, so install it from a copy of the source:
+The package needs Python 3.10 or newer. It is not on PyPI yet, so install it from a copy of the source:
 
 === "uv"
 

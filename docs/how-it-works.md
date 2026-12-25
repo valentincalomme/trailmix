@@ -29,7 +29,7 @@ Every position still ends at a different item, because no two paths can meet. Th
 
 ## Small datasets
 
-For very few items a Feistel network is not random enough. Up to 1,024 items, trailmix therefore shuffles a list in memory, with the Fisher-Yates method and random numbers from the same hash function. This list takes at most 16 KB per epoch. Everything else works in the same way.
+For very few items a Feistel network is not random enough. Up to 1,024 items, the package therefore shuffles a list in memory, with the Fisher-Yates method and random numbers from the same hash function. This list takes at most 16 KB per epoch. Everything else works in the same way.
 
 ## From order to lineage
 

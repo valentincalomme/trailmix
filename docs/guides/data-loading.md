@@ -12,7 +12,7 @@ All examples on this page start with:
 
 ## What the dataset needs
 
-trailmix returns indices from 0 to `n - 1`. The dataset must be able to return a record by its index: a list, a memory-mapped array, an Arrow table or an indexed database. It does not work for data that can only be read from start to end.
+A run returns indices from 0 to `n - 1`. The dataset must be able to return a record by its index: a list, a memory-mapped array, an Arrow table or an indexed database. It does not work for data that can only be read from start to end.
 
 Reading in random order can be slower than reading in sequence, especially from compressed or chunked files. This is true for every full shuffle, not only for this one.
 

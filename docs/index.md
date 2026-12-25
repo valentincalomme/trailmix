@@ -1,6 +1,6 @@
 # trailmix
 
-**Ask which items your model saw at any training step, and when it saw a given item.** The answers are computed from a few integers, without a log and without a stored list of indices.
+trailmix is a Python package for the order of training data. **Ask which items your model saw at any training step, and when it saw a given item.** The answers are computed from a few integers, without a log and without a stored list of indices.
 
 ## The problem
 
@@ -8,7 +8,7 @@ The loss jumps at step 48,213. Which records were in that batch?
 
 A customer asks for their data to be removed. Which checkpoints were trained on it?
 
-With an ordinary shuffle you can only answer these questions if you logged every index, or if you replay the whole sampler. trailmix computes the order of the data instead of storing it. Any step can be looked up directly, and so can any item.
+With an ordinary shuffle you can only answer these questions if you logged every index, or if you replay the whole sampler. This package computes the order of the data instead of storing it. Any step can be looked up directly, and so can any item.
 
 ## The shortest example
 
@@ -28,7 +28,7 @@ The same run also answers the opposite question:
 - **Lineage in both directions.** From a step to its items, and from an item to its steps, for every epoch and rank.
 - **Every item once per epoch.** Each epoch has its own order and contains each item exactly once.
 - **Exact resuming.** The state is a small dictionary that fits in JSON. A run can continue with another batch size or number of ranks, and earlier steps keep their lineage.
-- **Memory that does not grow with the dataset.** For 100 million items, PyTorch's `RandomSampler` used 4.8 GB and the sampler of trailmix about 1 MB, in [our benchmark](benchmarks.md#memory). trailmix keeps only a few integers. Datasets of up to 1,024 items are an exception: those are shuffled in memory.
+- **Memory that does not grow with the dataset.** For 100 million items, PyTorch's `RandomSampler` used 4.8 GB and the sampler of this package about 1 MB, in [our benchmark](benchmarks.md#memory). The package keeps only a few integers. Datasets of up to 1,024 items are an exception: those are shuffled in memory.
 - **Adapters where you need them.** A batch sampler for PyTorch, which also works with Hugging Face datasets, and fast lookups with NumPy. The core has no required dependencies.
 
 ## Where to go next
@@ -50,4 +50,4 @@ The technique is not new. It is a Feistel network with cycle-walking, which come
 
 !!! note "Not released yet"
 
-    trailmix is not on PyPI yet. The order has a version number, so a later version cannot change it unnoticed. See [Guarantees and limits](reference/guarantees.md#the-order-across-versions).
+    The package is not on PyPI yet. The order has a version number, so a later version cannot change it unnoticed. See [Guarantees and limits](reference/guarantees.md#the-order-across-versions).

@@ -79,4 +79,4 @@ Two runs with the same parameters use the same items at every step, so a differe
 
 ## What to keep
 
-Store `run.state_dict(step)` with every checkpoint. It contains everything needed to answer these questions later, including [changes of batch size](resuming.md#continue-with-another-batch-size-or-number-of-ranks) along the way. Keep the dataset in the same order too: trailmix knows items by their index, not by their content.
+Store `run.state_dict(step)` with every checkpoint. It contains everything needed to answer these questions later, including [changes of batch size](resuming.md#continue-with-another-batch-size-or-number-of-ranks) along the way. Keep the dataset in the same order too: the package knows items by their index, not by their content.
