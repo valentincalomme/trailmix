@@ -1,0 +1,60 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trailmix"
+version = "0.1.0"
+description = "A seekable, invertible pseudorandom permutation: random order without a stored list."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Valentin Calomme" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/valentincalomme/trailmix"
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.24"]
+torch = ["numpy>=1.24", "torch>=2.1"]
+
+[dependency-groups]
+test = ["hypothesis", "pytest"]
+dev = [{ include-group = "test" }, "mypy", "numpy>=1.24", "ruff"]
+# Real loaders, to test the adapters against. Large: PyTorch and Arrow.
+integrations = ["datasets", "torch>=2.1", "torchdata>=0.8"]
+docs = [
+    "mkdocstrings-python; python_version >= '3.11'",
+    "zensical>=0.1.8; python_version >= '3.11'",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests", "benchmarks"]
+untyped_calls_exclude = ["torch"]
+
+[[tool.mypy.overrides]]
+module = ["datasets", "torchdata.*", "grain.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.format]
+# The formatter breaks the include lines in the Markdown pages.
+exclude = ["docs/**"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "D", "RUF"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"benchmarks/*" = ["D103"]

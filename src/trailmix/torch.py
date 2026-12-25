@@ -1,0 +1,166 @@
+"""A batch sampler for PyTorch data loaders. Needs ``trailmix[torch]``."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator, Mapping
+from typing import Any
+
+from torch.utils.data import Sampler
+
+from trailmix.lineage import TrainingRun
+
+__all__ = ["LineageBatchSampler"]
+
+_ITEMS_AHEAD = 4096
+"""Items to compute at once. NumPy is slow for a few items at a time."""
+
+
+class LineageBatchSampler(Sampler[list[int]]):
+    """The batches of one rank of a `TrainingRun`, for a PyTorch ``DataLoader``.
+
+    Pass it as ``batch_sampler``. Each pass over the loader gives the rest of the
+    current epoch, and the next pass continues with the next epoch. There is no
+    ``set_epoch``. Every epoch has its own order without it.
+
+    Count the steps you train on, over all epochs. That number is what lineage
+    lookups expect. It is also what to save, because a loader with worker
+    processes asks for batches long before they are used:
+
+        state = sampler.run.state_dict(step)
+
+    To resume, pass that state to `load_state_dict` on a new sampler. The batch size
+    and number of ranks may differ from the saved ones.
+
+    ``StatefulDataLoader`` from torchdata counts by itself. Its own ``state_dict``
+    and ``load_state_dict`` work with this sampler.
+
+    Two things break the link between steps and batches: ``in_order=False`` in the
+    loader, and leaving a pass early without calling `start_from`.
+    """
+
+    def __init__(
+        self, run: TrainingRun, rank: int | None = None, start_step: int = 0
+    ) -> None:
+        """Start at ``start_step``, for a rank of the current layout.
+
+        Args:
+            run: Describes the dataset size, the seed and the layout.
+            rank: The rank of this process. Required if the run has several.
+            start_step: Number of steps already finished.
+
+        Raises:
+            ValueError: If the rank is missing, or if it or the start does not fit
+                the current layout.
+        """
+        if rank is None:
+            if run.layout.world_size > 1:
+                raise ValueError(
+                    f"rank is required: the run has {run.layout.world_size} ranks"
+                )
+            rank = 0
+        # Holds the step at which the next pass starts.
+        self._stream = run.stream(rank, start_step)
+        self._in_pass = False
+
+    @property
+    def run(self) -> TrainingRun:
+        """The run, for lineage lookups. It includes layouts from loaded states."""
+        return self._stream.run
+
+    @property
+    def rank(self) -> int:
+        """The rank this sampler belongs to."""
+        return self._stream.rank
+
+    @property
+    def step(self) -> int:
+        """The step at which the current pass started or the next one starts.
+
+        It moves to the next epoch when the loader has asked for the last batch,
+        not when that batch was trained on.
+        """
+        return self._stream.step
+
+    def __len__(self) -> int:
+        """Return the number of batches in a pass that starts at `step`."""
+        return self.run.end_of_epoch(self.step) - self.step
+
+    def __iter__(self) -> _Pass:
+        """Iterate over the rest of the epoch.
+
+        Raises:
+            RuntimeError: On the first batch, if the previous pass stopped early.
+        """
+        return _Pass(self)
+
+    def start_from(self, step: int) -> None:
+        """Start the next pass at ``step``, the number of steps finished.
+
+        Call this after leaving a pass early, for example with ``break``. The
+        sampler cannot know how many of the batches it gave were trained on.
+
+        Raises:
+            ValueError: If ``step`` is before the current layout.
+        """
+        self._stream = self.run.stream(self.rank, step)
+        self._in_pass = False
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        """Continue from a state saved with `TrainingRun.state_dict`.
+
+        The batch size, number of ranks and policies of this sampler apply from the
+        saved step on. Earlier steps keep the ones they were trained with.
+
+        Raises:
+            ValueError: If the state belongs to another order or is invalid.
+        """
+        self._stream.load_state_dict(state)
+        self._in_pass = False
+
+
+class _Pass(Iterator[list[int]]):
+    """One pass over the rest of an epoch.
+
+    ``StatefulDataLoader`` saves the state of this iterator after each batch it
+    asks for, and later picks the state that belongs to the batches it delivered.
+    """
+
+    def __init__(self, sampler: LineageBatchSampler) -> None:
+        self._sampler = sampler
+        self._restart()
+
+    def _restart(self) -> None:
+        self._batches = self._generate()
+        self._step: int | None = None
+
+    def __next__(self) -> list[int]:
+        return next(self._batches)
+
+    def state_dict(self) -> dict[str, Any]:
+        step = self._sampler.step if self._step is None else self._step
+        return self._sampler.run.state_dict(step)
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> None:
+        self._sampler.load_state_dict(state)
+        self._restart()
+
+    def _generate(self) -> Iterator[list[int]]:
+        # Runs from the first batch on. Loaders create passes that they never use.
+        sampler = self._sampler
+        if sampler._in_pass:
+            raise RuntimeError(
+                "the previous pass stopped before the end of the epoch, so it is "
+                "unknown how many of its batches were used: call "
+                "start_from(step) with the number of steps finished"
+            )
+        run, rank, step = sampler.run, sampler.rank, sampler.step
+        end = run.end_of_epoch(step)
+        block = max(1, _ITEMS_AHEAD // run.layout.batch_size)
+        sampler._in_pass = True
+        while step < end:
+            for batch in run.schedule(step, min(block, end - step), rank):
+                step += 1
+                self._step = step
+                if step == end:
+                    sampler.start_from(end)
+                yield batch.tolist()

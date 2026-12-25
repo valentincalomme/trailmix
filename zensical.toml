@@ -1,0 +1,113 @@
+# The site is built from docs/. Build it with:
+#   uv run --group docs zensical build --clean --strict
+
+[project]
+site_name = "trailmix"
+site_description = "Ask which items your model saw at any training step, and when it saw a given item."
+strict = true
+
+# Add this once the site is published:
+# site_url = "https://valentincalomme.github.io/trailmix/"
+repo_url = "https://github.com/valentincalomme/trailmix"
+repo_name = "valentincalomme/trailmix"
+
+# Snippets are read from here, so the preview must follow them too.
+watch = ["tests/usage", "benchmarks"]
+
+nav = [
+  { "Home" = "index.md" },
+  { "Quick start" = "quick-start.md" },
+  { "Tutorial" = "tutorial.md" },
+  { "Guides" = [
+    { "Answer lineage questions" = "guides/lineage.md" },
+    { "Save and resume" = "guides/resuming.md" },
+    { "Train on several ranks" = "guides/ranks.md" },
+    { "Use it with PyTorch" = "guides/pytorch.md" },
+    { "Use it with Hugging Face" = "guides/hugging-face.md" },
+    { "Look up many items with NumPy" = "guides/numpy.md" },
+    { "Look ahead" = "guides/look-ahead.md" },
+    { "Write your own loader" = "guides/data-loading.md" },
+  ] },
+  { "Cookbook" = "cookbook.md" },
+  { "Reference" = [
+    { "Overview" = "reference/index.md" },
+    { "Training runs and lineage" = "reference/lineage.md" },
+    { "Permutations" = "reference/permutations.md" },
+    { "PyTorch" = "reference/torch.md" },
+    { "Saved state" = "reference/state.md" },
+    { "Guarantees and limits" = "reference/guarantees.md" },
+  ] },
+  { "Background" = [
+    { "Why compute the order?" = "why.md" },
+    { "How it works" = "how-it-works.md" },
+    { "Steps, ranks and resuming" = "steps-and-ranks.md" },
+    { "Odd bit widths" = "odd-widths.md" },
+    { "Benchmarks" = "benchmarks.md" },
+    { "Related work" = "related-work.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "toc.follow",
+]
+
+[project.theme.icon]
+logo = "lucide/shuffle"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+docstring_section_style = "list"
+filters = ["!^_"]
+members_order = "source"
+merge_init_into_class = true
+separate_signature = true
+show_root_heading = true
+show_root_full_path = false
+show_signature_annotations = true
+show_source = false
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.snippets.dedent_subsections = true
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true

@@ -1,0 +1,68 @@
+"""The tutorial: find the record behind a loss spike. The steps share one session."""
+
+# --8<-- [start:imports]
+from trailmix import TrainingRun
+
+# --8<-- [end:imports]
+
+
+def test_find_the_record_behind_a_loss_spike() -> None:
+    # --8<-- [start:dataset]
+    readings = [(x / 100, 2 * x / 100) for x in range(200)]
+    readings[137] = (1.37, 50.0)  # Should have been (1.37, 2.74).
+    # --8<-- [end:dataset]
+
+    # --8<-- [start:train]
+    run = TrainingRun(n=len(readings), seed=42, batch_size=4)
+    stream = run.stream()
+    weight = 0.0
+    losses = []
+
+    while stream.step < 150:
+        batch = [readings[item] for item in next(stream)]
+        errors = [weight * x - y for x, y in batch]
+        losses.append(sum(error**2 for error in errors) / len(batch))
+        gradient = sum(error * x for error, (x, _) in zip(errors, batch, strict=True))
+        weight -= 0.05 * gradient / len(batch)
+    # --8<-- [end:train]
+
+    # --8<-- [start:spike]
+    spike = losses.index(max(losses))
+
+    assert spike == 18
+    assert round(losses[17], 2) == 0.87
+    assert round(losses[18], 2) == 578.81
+    # --8<-- [end:spike]
+
+    # --8<-- [start:locate]
+    used = run.locate(step=spike)
+
+    assert used.batches == ((137, 185, 10, 37),)
+    # --8<-- [end:locate]
+
+    # --8<-- [start:inspect]
+    records = {item: readings[item] for item in used.batches[0]}
+
+    assert records == {
+        137: (1.37, 50.0),
+        185: (1.85, 3.7),
+        10: (0.1, 0.2),
+        37: (0.37, 0.74),
+    }
+    # --8<-- [end:inspect]
+
+    # --8<-- [start:uses]
+    uses = run.uses(item=137, before_step=150)
+
+    assert [use.step for use in uses] == [18, 99, 145]
+    assert all(losses[use.step] > 500 for use in uses)
+    # --8<-- [end:uses]
+
+    # --8<-- [start:checkpoints]
+    checkpoints = [15, 30, 45, 60, 75]
+    first_use = uses[0].step
+
+    clean = [step for step in checkpoints if step <= first_use]
+    assert clean == [15]
+    # --8<-- [end:checkpoints]
+    assert clean == [step for step in checkpoints if not run.uses(137, step)]

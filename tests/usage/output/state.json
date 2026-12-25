@@ -1,0 +1,23 @@
+{
+  "algo_version": 1,
+  "n": 1000,
+  "seed": 42,
+  "rounds": 8,
+  "step": 150,
+  "segments": [
+    {
+      "start_step": 0,
+      "batch_size": 4,
+      "world_size": 2,
+      "remainder": "pad",
+      "drop_last": false
+    },
+    {
+      "start_step": 100,
+      "batch_size": 8,
+      "world_size": 3,
+      "remainder": "pad",
+      "drop_last": false
+    }
+  ]
+}
