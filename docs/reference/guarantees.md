@@ -6,7 +6,7 @@
 |---|---|
 | Every epoch contains each item exactly once | Yes, for the order itself. In a run, padding can repeat items and dropping can leave items out |
 | Lineage matches what was trained | Yes, if the batches came from this package and the saved step is the number of steps trained |
-| The same parameters give the same order in every process and on every platform | By design. Tested on Linux with CPython |
+| The same parameters give the same order in every process and on every platform | By design. Tested on Linux, macOS and Windows with CPython |
 | The same order in future versions | Only within one `ALGO_VERSION`. See [below](#the-order-across-versions) |
 | A uniform draw from all `n!` orderings | No. See [below](#randomness) |
 | Cryptographically secure | No. Do not use it for lotteries or security tokens |

@@ -125,7 +125,7 @@ The permutations behind a run can be used on their own, with lookup in both dire
 |---|---|
 | Every epoch contains each item exactly once | Yes |
 | Lineage matches what was trained | Yes, if the batches came from this package and the saved step is the number of steps trained |
-| The same parameters give the same order in every process and on every platform | By design. Tested on Linux with CPython |
+| The same parameters give the same order in every process and on every platform | By design. Tested on Linux, macOS and Windows with CPython |
 | The same order in future versions | Only within one `ALGO_VERSION`. A state from another version is refused |
 | A uniform draw from all `n!` orderings | No. Each seed and epoch gives one pseudorandom order |
 | Cryptographically secure | No. Do not use it for lotteries or security tokens |
