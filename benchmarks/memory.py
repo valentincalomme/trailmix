@@ -43,7 +43,7 @@ def measure(name: str, n: int) -> tuple[int, float]:
         if name == "RandomSampler":
             return BatchSampler(RandomSampler(range(n)), 32, drop_last=False)
         ranks: DistributedSampler[int] = DistributedSampler(
-            range(n),  # type: ignore[arg-type]
+            range(n),  # ty: ignore[invalid-argument-type]
             num_replicas=8,
             rank=0,
         )

@@ -22,15 +22,16 @@ class Numbers(Dataset[int]):
     def __init__(self, n: int) -> None:
         self.n = n
 
-    def __getitem__(self, item: int) -> int:
-        return item
+    def __getitem__(self, index: int) -> int:
+        return index
 
     def __len__(self) -> int:
         return self.n
 
 
 def make_run(**options: Any) -> TrainingRun:
-    return TrainingRun(2003, 7, **{"batch_size": 32, **options})
+    options = {"batch_size": 32} | options
+    return TrainingRun(2003, 7, **options)
 
 
 def make_loader(sampler: LineageBatchSampler, workers: int = 0) -> DataLoader[int]:

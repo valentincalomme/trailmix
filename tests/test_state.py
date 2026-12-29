@@ -9,7 +9,8 @@ from trailmix import ALGO_VERSION, PermutationStream, TrainingRun
 
 
 def make_run(**options: Any) -> TrainingRun:
-    return TrainingRun(100, 7, **{"batch_size": 4, "world_size": 2, **options})
+    options = {"batch_size": 4, "world_size": 2} | options
+    return TrainingRun(100, 7, **options)
 
 
 @pytest.mark.parametrize("stop", [0, 1, 12, 13, 14, 40])

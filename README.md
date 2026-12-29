@@ -134,18 +134,20 @@ The permutations behind a run can be used on their own, with lookup in both dire
 
 ## Development
 
+You need [uv](https://docs.astral.sh/uv/), [just](https://just.systems/) and [prek](https://prek.j178.dev/). If you use [mise](https://mise.jdx.dev/), `mise install` installs all three.
+
 ```shell
-uv sync
-uv run pytest
-uv run --group integrations mypy
-uv run ruff check
+just hooks  # Installs the git hooks, which run the lint and type checks.
+just check  # Runs the lint and type checks and the tests.
 ```
+
+`just` lists all commands. The first `just check` downloads PyTorch.
 
 The code in `docs/` comes from `tests/usage`, so every example on the site is tested. Build or preview the site with:
 
 ```shell
-uv run --group docs zensical build --clean --strict
-uv run --group docs zensical serve
+just docs
+just serve-docs
 ```
 
 Design decisions: [steps and ranks](docs/steps-and-ranks.md), [odd bit widths](docs/odd-widths.md).

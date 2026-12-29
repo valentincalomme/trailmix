@@ -56,9 +56,9 @@ def test_lookups_reject_values_outside_the_domain(value: int) -> None:
 
 def test_parameters_cannot_be_changed() -> None:
     with pytest.raises(FrozenInstanceError):
-        SeekablePermutation(10, 0).n = 11  # type: ignore[misc]
+        SeekablePermutation(10, 0).n = 11  # ty: ignore[invalid-assignment]
     with pytest.raises(AttributeError):
-        PermutationStream(10, 0).n = 11  # type: ignore[misc]
+        PermutationStream(10, 0).n = 11  # ty: ignore[invalid-assignment]
 
 
 def test_every_parameter_changes_the_order() -> None:
@@ -121,4 +121,4 @@ def test_objects_show_their_parameters() -> None:
 def test_drop_last_must_be_a_bool() -> None:
     # A misplaced argument, such as a remainder policy, would count as true.
     with pytest.raises(TypeError, match="drop_last"):
-        BatchLayout(4, 1, "pad", "drop")  # type: ignore[arg-type]
+        BatchLayout(4, 1, "pad", "drop")  # ty: ignore[invalid-argument-type]
