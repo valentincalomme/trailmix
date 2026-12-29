@@ -26,8 +26,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: uv run --no-default-groups --group test pytest
-      - run: uv run --no-default-groups --group test --extra numpy pytest
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.60.0"
+      - run: just test-on ${{ matrix.python }}
 
   # The oldest versions that pyproject.toml allows.
   oldest:
@@ -38,10 +40,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.10"
-      - run: >
-          uv run --isolated --no-project --with . --with pytest --with hypothesis
-          --with numpy==1.24.* --with torch==2.1.* --with torchdata==0.8.*
-          pytest
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.60.0"
+      - run: just test-lowest
 
   integrations:
     runs-on: ubuntu-latest
@@ -51,9 +53,10 @@ jobs:
       - uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.13"
-      - run: uv run ruff format --check
-      - run: uv run ruff check
-      - run: uv run --group integrations mypy
-      # Fails if an import is missing, where the tests would only be skipped.
-      - run: uv run --group integrations python -c "import datasets, torch, torchdata"
-      - run: uv run --group integrations pytest
+      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
+        with:
+          just-version: "1.60.0"
+      - run: just lint
+      - run: just typecheck
+      - run: just loaders
+      - run: just test

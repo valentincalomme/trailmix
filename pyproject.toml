@@ -22,7 +22,7 @@ torch = ["numpy>=1.24", "torch>=2.1"]
 
 [dependency-groups]
 test = ["hypothesis", "pytest"]
-dev = [{ include-group = "test" }, "mypy", "numpy>=1.24", "ruff"]
+dev = [{ include-group = "test" }, "numpy>=1.24", "ruff", "ty"]
 # Real loaders, to test the adapters against. Large: PyTorch and Arrow.
 integrations = ["datasets", "torch>=2.1", "torchdata>=0.8"]
 docs = [
@@ -33,14 +33,21 @@ docs = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-[tool.mypy]
-strict = true
-files = ["src", "tests", "benchmarks"]
-untyped_calls_exclude = ["torch"]
+[tool.ty.src]
+include = ["src", "tests", "benchmarks"]
 
-[[tool.mypy.overrides]]
-module = ["datasets", "torchdata.*", "grain.*"]
-ignore_missing_imports = true
+[tool.ty.terminal]
+error-on-warning = true
+
+[tool.ty.analysis]
+# Only installed by hand, for benchmarks/quality.py.
+allowed-unresolved-imports = ["grain.**"]
+
+[[tool.ty.overrides]]
+# DataLoader is typed for PyTorch's own Dataset, but takes any object with
+# __getitem__ and __len__. The docs show this file, so it has no ignore comment.
+include = ["tests/usage/test_hugging_face.py"]
+rules = { invalid-argument-type = "ignore" }
 
 [tool.ruff]
 line-length = 88
@@ -50,7 +57,10 @@ line-length = 88
 exclude = ["docs/**"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "D", "RUF"]
+# ANN because ty does not report functions without annotations.
+select = ["E", "F", "I", "UP", "B", "D", "ANN", "RUF"]
+# Any is used on purpose where a value is an integer or an array.
+ignore = ["ANN401"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

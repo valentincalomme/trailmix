@@ -125,7 +125,7 @@ class PermutationStream:
             parts.append(self.at_batch(epoch, from_range(positions)))
             start_step += size
             count -= size
-        return concatenate(parts)  # type: ignore[no-any-return]
+        return concatenate(parts)
 
     def stream(self, start_step: int = 0) -> IndexStream:
         """Iterate over the items of this and all later epochs, without end.

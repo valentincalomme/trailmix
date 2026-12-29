@@ -1,0 +1,17 @@
+# Git hooks, run by prek. Install them with `just hooks`.
+default_install_hook_types: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: lint
+        name: just lint
+        entry: just lint
+        language: system
+        files: '\.(py|pyi)$|^pyproject\.toml$|^uv\.lock$'
+        pass_filenames: false
+      - id: typecheck
+        name: just typecheck
+        entry: just typecheck
+        language: system
+        files: '\.(py|pyi)$|^pyproject\.toml$|^uv\.lock$'
+        pass_filenames: false

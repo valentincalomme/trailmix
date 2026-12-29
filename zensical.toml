@@ -1,5 +1,5 @@
 # The site is built from docs/. Build it with:
-#   uv run --group docs zensical build --clean --strict
+#   just docs
 
 [project]
 site_name = "trailmix"
