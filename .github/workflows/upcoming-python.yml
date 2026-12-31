@@ -1,0 +1,31 @@
+name: upcoming-python
+# Runs the tests on the Python version that is still in development. A failure is an
+# early warning. In a pull request it doesn't fail the workflow, but in the weekly run
+# it does, so that GitHub sends an email.
+on:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: upcoming-python-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (may fail)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # This chooses other versions than uv.lock on purpose
+          locked: false
+
+      - name: Run tests
+        run: just test-upcoming

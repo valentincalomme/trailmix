@@ -1,0 +1,96 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new commit on main or in a pull request stops the run of the one before it, because
+# only a few macOS jobs can run at the same time.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run the linters
+        run: just lint
+
+      - name: Run the type checker
+        run: just typecheck
+
+      # With PyTorch and the other loaders, which the jobs below leave out
+      - name: Check that the tests cover all code
+        run: just test
+
+      - name: Build the documentation
+        run: just docs
+
+      - name: Build the package
+        run: just build
+
+  test:
+    runs-on: ${{ matrix.os }}-latest
+    timeout-minutes: 15
+    strategy:
+      # One failure should not hide the others
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu
+        python:
+          - "3.11"
+          - "3.12"
+          - "3.13"
+          - "3.14"
+          - "3.15"
+        # Most bugs show up on any system or on any version, so the other systems only test
+        # the oldest and newest version. full-tests.yml tests every combination.
+        include:
+          - { os: macos, python: "3.11" }
+          - { os: macos, python: "3.15" }
+          - { os: windows, python: "3.11" }
+          - { os: windows, python: "3.15" }
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run tests without and with NumPy
+        run: just test-on ${{ matrix.python }}
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - lowest
+          - highest
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # These choose other versions than uv.lock on purpose
+          locked: false
+
+      - name: Run tests
+        run: just test-${{ matrix.versions }}
+
+  # The rules of main can require this check, so that they don't have to list every job above.
+  # Without `always`, it would be skipped after a failure, and GitHub accepts that.
+  passed:
+    name: ci passed
+    if: always()
+    needs: [qa, test, dependencies]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: exit 1

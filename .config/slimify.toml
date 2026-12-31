@@ -1,0 +1,5 @@
+# What `just build` leaves out of the wheel. Everyone who installs trailmix downloads it, and
+# people who want to read the code have the repository.
+comments = "all"
+# Editors show the docstrings of what people import, so those stay. Nobody sees the others.
+docstrings = "private:all"

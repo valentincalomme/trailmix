@@ -1,0 +1,16 @@
+# Settings of the type checker. `just typecheck` points to this file.
+[src]
+include = ["src", "tests", "benchmarks"]
+
+[terminal]
+error-on-warning = true
+
+[analysis]
+# Only installed by hand, for benchmarks/quality.py
+allowed-unresolved-imports = ["grain.**"]
+
+[[overrides]]
+# DataLoader is typed for PyTorch's own Dataset, but takes any object with
+# __getitem__ and __len__. The docs show this file, so it has no ignore comment.
+include = ["tests/usage/test_hugging_face.py"]
+rules = { invalid-argument-type = "ignore" }

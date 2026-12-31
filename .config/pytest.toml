@@ -1,0 +1,11 @@
+# The recipes in the justfile start pytest with these settings.
+[pytest]
+testpaths = ["tests"]
+# Unknown settings and marks are errors, and so are two cases of a test with the same name.
+# A test that is expected to fail, but passes, is a failure.
+strict = true
+filterwarnings = [
+    "error",
+    # torchdata asks PyTorch for all its names, and PyTorch warns about this one
+    "ignore:'set_vital' is deprecated:UserWarning",
+]

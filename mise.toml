@@ -1,5 +1,0 @@
-# Optional: `mise install` installs the tools below at these versions.
-[tools]
-just = "1.60.0"
-prek = "0.6.2"
-uv = "0.14.0"

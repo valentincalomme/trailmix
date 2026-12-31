@@ -1,8 +1,64 @@
-.venv/
+# Everything is ignored, and the lines below list what we do want to track. This way, no file
+# is added by accident. A new file or folder that git doesn't see needs a line here.
+
+# Ignore everything
+*
+
+# Files in the root folder
+!/.gitattributes
+!/.gitignore
+!/.pre-commit-config.yaml
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/justfile
+!/LICENSE
+!/pyproject.toml
+!/README.md
+!/uv.lock
+!/zensical.toml
+
+# Settings of the tools that we develop with, in a file for each tool. mise, rumdl and Tombi
+# look here by themselves, and the justfile has the paths for the others.
+!/.config/
+!/.config/*.lock
+!/.config/*.toml
+!/.config/*.yml
+
+# Ruff looks for this in every folder with code, and it points to .config
+!.ruff.toml
+
+# Workflows, and the policy for vulnerabilities
+!/.github/
+!/.github/**/
+!/.github/**/*.yml
+!/.github/SECURITY.md
+
+# Changes for the next release
+!/changes/
+!/changes/*.md
+
+# Measurements of memory, speed and randomness, which people run by hand
+!/benchmarks/
+!/benchmarks/*.md
+!/benchmarks/*.py
+
+# Documentation
+!/docs/
+!/docs/**/
+!/docs/**/*.md
+!/docs/assets/*
+
+# The package. It has no .gitignore of its own, because that would end up in the wheel.
+!/src/
+!/src/**/
+!/src/**/*.py
+!/src/**/py.typed
+
+# Tests, with the output that the documentation shows
+!/tests/
+!/tests/**/
+!/tests/**/*.py
+!/tests/usage/output/*
+
+# What Python leaves behind in those folders
 __pycache__/
-.hypothesis/
-.pytest_cache/
-.ruff_cache/
-dist/
-site/
-.coverage
