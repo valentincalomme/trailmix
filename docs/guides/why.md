@@ -44,6 +44,6 @@ The history of a run follows from its parameters. That makes three things simple
 
 ## The price
 
-Each lookup takes a few microseconds in pure Python, where reading a list takes a fraction of one. [Benchmarks](benchmarks.md#speed) gives measurements. For most training loops this is small compared to a step, and [NumPy](guides/numpy.md) makes it many times smaller.
+Each lookup takes a few microseconds in pure Python, where reading a list takes a fraction of one. [Benchmarks](../reference/benchmarks.md#speed) gives measurements. For most training loops this is small compared to a step, and [NumPy](numpy.md) makes it many times smaller.
 
 If your dataset is small, and you never need lineage, shuffling a list is the simpler choice.

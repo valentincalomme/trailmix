@@ -1,0 +1,1 @@
+10 items are too few for one step with BatchLayout(batch_size=8, world_size=2, remainder='pad', drop_last=True)

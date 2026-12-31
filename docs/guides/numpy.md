@@ -4,14 +4,14 @@ Python works through items one by one. With NumPy, the package computes thousand
 
 === "uv"
 
-    ```shell
-    uv add "./trailmix[numpy]"
+    ```sh
+    uv add "trailmix[numpy]"
     ```
 
 === "pip"
 
-    ```shell
-    pip install "./trailmix[numpy]"
+    ```sh
+    pip install "trailmix[numpy]"
     ```
 
 All examples on this page start with:
@@ -58,4 +58,4 @@ The lookup from item to position works on arrays too. The group is exactly as la
 
 ## When it is faster
 
-`at_batch` is worth it for more than about 40 items at a time. Below that, `at` is faster. [Benchmarks](../benchmarks.md#speed) has measurements.
+`at_batch` is worth it for more than about 40 items at a time. Below that, `at` is faster. [Benchmarks](../reference/benchmarks.md#speed) has measurements.
