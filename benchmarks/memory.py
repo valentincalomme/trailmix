@@ -12,6 +12,7 @@ import re
 import time
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 SIZES = (1_000_000, 10_000_000, 100_000_000)
 NAMES = ("RandomSampler", "DistributedSampler, 8 ranks", "LineageBatchSampler")
@@ -19,9 +20,9 @@ NAMES = ("RandomSampler", "DistributedSampler, 8 ranks", "LineageBatchSampler")
 
 def physical_memory(field: str) -> int:
     """Return a value of this process in bytes. ``VmHWM`` is the peak."""
-    match = re.search(rf"{field}:\s+(\d+) kB", Path("/proc/self/status").read_text())
-    assert match
-    return int(match[1]) * 1024
+    status = Path("/proc/self/status").read_text(encoding="utf-8")
+    [kilobytes] = re.findall(rf"{field}:\s+(\d+) kB", status)
+    return int(kilobytes) * 1024
 
 
 def measure(name: str, n: int) -> tuple[int, float]:
@@ -42,14 +43,12 @@ def measure(name: str, n: int) -> tuple[int, float]:
             return LineageBatchSampler(TrainingRun(n, seed=0, batch_size=32))
         if name == "RandomSampler":
             return BatchSampler(RandomSampler(range(n)), 32, drop_last=False)
-        ranks: DistributedSampler[int] = DistributedSampler(
-            range(n),  # ty: ignore[invalid-argument-type]
-            num_replicas=8,
-            rank=0,
-        )
+        # Typed for PyTorch's own Dataset, but it only asks for the length
+        dataset: Any = range(n)
+        ranks = DistributedSampler(dataset, num_replicas=8, rank=0)
         return BatchSampler(ranks, 32, drop_last=False)
 
-    Path("/proc/self/clear_refs").write_text("5")  # Resets the peak.
+    Path("/proc/self/clear_refs").write_text("5", encoding="utf-8")  # Resets the peak.
     before = physical_memory("VmRSS")
     start = time.perf_counter()
     batches = iter(make())
@@ -61,6 +60,7 @@ def measure(name: str, n: int) -> tuple[int, float]:
 
 
 def main() -> None:
+    """Print the table."""
     print("| Items | Sampler | Extra memory | Time to first batch |")
     print("|---|---|---|---|")
     for n in SIZES:

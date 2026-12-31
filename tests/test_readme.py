@@ -1,3 +1,5 @@
+"""GitHub and PyPI can't include files, so the README holds its own examples."""
+
 import doctest
 from pathlib import Path
 

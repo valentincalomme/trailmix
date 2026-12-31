@@ -48,6 +48,7 @@ ci: check docs build
 [group("check")]
 lint:
     uv run actionlint
+    uv run ast-grep scan --rule .config/ast-grep.yml {{ code }}
     just --fmt --check
     uv run deptry src
     uv run ruff check --no-fix {{ code }}

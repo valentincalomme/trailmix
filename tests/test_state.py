@@ -1,3 +1,5 @@
+"""A saved state continues the same order, or is refused."""
+
 import json
 import pickle
 from itertools import islice
@@ -5,119 +7,174 @@ from typing import Any
 
 import pytest
 
-from trailmix import ALGO_VERSION, PermutationStream, TrainingRun
+from trailmix import (
+    ALGO_VERSION,
+    BatchStream,
+    IndexStream,
+    PermutationStream,
+    TrainingRun,
+)
 
 
 def make_run(**options: Any) -> TrainingRun:
-    options = {"batch_size": 4, "world_size": 2} | options
-    return TrainingRun(100, 7, **options)
+    """Return a run with 2 ranks and 13 steps in an epoch, unless told otherwise."""
+    defaults: dict[str, Any] = {"batch_size": 4, "world_size": 2}
+    return TrainingRun(100, 7, **defaults | options)
 
 
-@pytest.mark.parametrize("stop", [0, 1, 12, 13, 14, 40])
-def test_batches_continue_after_a_restart(stop: int) -> None:
-    uninterrupted = list(islice(make_run().stream(rank=1), 60))
-    stream = make_run().stream(rank=1)
-    before = list(islice(stream, stop))
-    state = json.loads(json.dumps(stream.state_dict()))
-    restored = make_run().stream(rank=1).load_state_dict(state)
-    assert restored.step == stop
-    assert restored.run == stream.run
-    assert before + list(islice(restored, 60 - stop)) == uninterrupted
+@pytest.fixture(params=["items", "batches"])
+def stream(request: pytest.FixtureRequest) -> IndexStream | BatchStream:
+    """Return a stream of each kind, because both can be saved."""
+    if request.param == "items":
+        return PermutationStream(100, 7).stream()
+    return make_run().stream()
 
 
-def test_loading_into_another_layout_keeps_the_history() -> None:
-    old = make_run()
-    new = make_run(batch_size=3, world_size=4).stream(rank=3)
-    new.load_state_dict(old.state_dict(step=5))
-    assert [s.start_step for s in new.run.segments] == [0, 5]
-    assert all(new.run.locate(step) == old.locate(step) for step in range(5))
-    assert next(new) == old.resume(5, batch_size=3, world_size=4).batch(5, rank=3)
+class TestRestart:
+    """After a restart, training goes on as if nothing happened."""
 
-    # The history survives the next checkpoint too.
-    again = make_run().stream().load_state_dict(new.state_dict())
-    assert [s.start_step for s in again.run.segments] == [0, 5, 6]
-    assert all(again.run.locate(step) == old.locate(step) for step in range(5))
+    @pytest.mark.parametrize("stop", [0, 1, 12, 13, 14, 40])
+    def test_continues_with_the_next_batch(
+        self, stop: int, subtests: pytest.Subtests
+    ) -> None:
+        """The stops are around the end of an epoch, which is after step 13."""
+        stream = make_run().stream(rank=1)
+        before = list(islice(stream, stop))
+        state = json.loads(json.dumps(stream.state_dict()))
+        restored = make_run().stream(rank=1).load_state_dict(state)
+        with subtests.test("place"):
+            assert restored.step == stop
+            assert restored.run == stream.run
+        with subtests.test("batches"):
+            after = list(islice(restored, 60 - stop))
+            assert before + after == list(islice(make_run().stream(rank=1), 60))
+
+    def test_continues_with_the_next_item(self) -> None:
+        permutations = PermutationStream(10, seed=5)
+        stream = permutations.stream()
+        before = list(islice(stream, 13))
+        state = json.loads(json.dumps(stream.state_dict()))
+        after = islice(permutations.stream().load_state_dict(state), 20)
+        assert before + list(after) == list(islice(permutations.stream(), 33))
+
+    def test_needs_the_state_of_only_one_rank(self) -> None:
+        """So a checkpoint also works with another number of ranks."""
+        one, other = (make_run().stream(rank, start_step=9) for rank in (0, 1))
+        assert one.state_dict() == other.state_dict()
+
+    def test_with_another_layout_keeps_the_history(
+        self, subtests: pytest.Subtests
+    ) -> None:
+        """Lineage has to stay right for the steps before the change."""
+        old = make_run()
+        new = make_run(batch_size=3, world_size=4).stream(rank=3)
+        new.load_state_dict(old.state_dict(step=5))
+        again = make_run().stream()
+        with subtests.test("the next batch has the new layout"):
+            expected = old.resume(5, batch_size=3, world_size=4).batch(5, rank=3)
+            assert next(new) == expected
+        again.load_state_dict(new.state_dict())
+        for name, run, starts in [
+            ("after a change", new.run, [0, 5]),
+            ("after the next checkpoint", again.run, [0, 5, 6]),
+        ]:
+            with subtests.test(name):
+                assert [segment.start_step for segment in run.segments] == starts
+                for step in range(5):
+                    assert run.locate(step) == old.locate(step), f"{step=}"
 
 
-def test_state_does_not_depend_on_the_rank() -> None:
-    states = [make_run().stream(rank, start_step=9).state_dict() for rank in (0, 1)]
-    assert states[0] == states[1]
+class TestCopies:
+    """Loaders send streams to other processes, and divide the work over them."""
+
+    @pytest.mark.parametrize("num_workers", [1, 2, 3, 8])
+    def test_in_workers_give_the_batches_in_turn(self, num_workers: int) -> None:
+        """The number of workers is about speed, so it must not change the training."""
+        stream = make_run().stream(rank=1, start_step=5)
+        workers = [stream.for_worker(w, num_workers) for w in range(num_workers)]
+        received = [next(workers[i % num_workers]) for i in range(40)]
+        assert received == list(islice(stream, 40))
+
+    def test_that_are_pickled_continue_at_the_same_place(self) -> None:
+        run = make_run().resume(5, world_size=1)
+        stream = run.stream(start_step=6)
+        run_copy, stream_copy = pickle.loads(pickle.dumps((run, stream)))
+        assert run_copy == run
+        assert list(islice(stream_copy, 30)) == list(islice(stream, 30))
 
 
-@pytest.mark.parametrize("num_workers", [1, 2, 3, 8])
-def test_workers_do_not_change_the_batches(num_workers: int) -> None:
-    stream = make_run().stream(rank=1, start_step=5)
-    workers = [stream.for_worker(w, num_workers) for w in range(num_workers)]
-    received = [next(workers[i % num_workers]) for i in range(40)]
-    assert received == list(islice(stream, 40))
+class TestRefused:
+    """A state that doesn't fit would continue with another order, unnoticed."""
 
-
-def test_items_continue_after_a_restart() -> None:
-    permutations = PermutationStream(10, seed=5)
-    stream = permutations.stream()
-    before = list(islice(stream, 13))
-    state = json.loads(json.dumps(stream.state_dict()))
-    after = islice(permutations.stream().load_state_dict(state), 20)
-    assert before + list(after) == list(islice(permutations.stream(), 33))
-
-
-@pytest.mark.parametrize("version", [ALGO_VERSION + 1, None])
-def test_rejects_another_algorithm_version(version: Any) -> None:
-    items = PermutationStream(100, 7).stream()
-    batches = make_run().stream()
-    for stream in (items, batches):
-        with pytest.raises(ValueError, match="algo_version"):
+    @pytest.mark.parametrize(
+        "version",
+        [pytest.param(ALGO_VERSION + 1, id="newer"), pytest.param(None, id="missing")],
+    )
+    def test_from_another_algorithm(
+        self, stream: IndexStream | BatchStream, version: int | None
+    ) -> None:
+        with pytest.raises(ValueError, match="gives a different order"):
             stream.load_state_dict({**stream.state_dict(), "algo_version": version})
 
-
-@pytest.mark.parametrize(("name", "value"), [("n", 101), ("seed", 8), ("rounds", 10)])
-def test_rejects_the_state_of_another_order(name: str, value: int) -> None:
-    items = PermutationStream(100, 7).stream()
-    batches = make_run().stream()
-    for stream in (items, batches):
-        with pytest.raises(ValueError, match=name):
+    @pytest.mark.parametrize(
+        ("name", "value"), [("n", 101), ("seed", 8), ("rounds", 10)]
+    )
+    def test_from_another_order(
+        self, stream: IndexStream | BatchStream, name: str, value: int
+    ) -> None:
+        with pytest.raises(ValueError, match=f"the state has {name}={value}, expected"):
             stream.load_state_dict({**stream.state_dict(), name: value})
 
+    def test_from_the_other_kind_of_stream(self) -> None:
+        """One counts items and the other batches, so the steps mean something else."""
+        items, batches = PermutationStream(100, 7).stream(), make_run().stream()
+        with pytest.raises(ValueError, match="must have the keys"):
+            items.load_state_dict(batches.state_dict())
+        with pytest.raises(ValueError, match="must have the keys"):
+            batches.load_state_dict(items.state_dict())
 
-def test_item_and_batch_states_cannot_be_mixed_up() -> None:
-    items = PermutationStream(100, 7).stream()
-    batches = make_run().stream()
-    with pytest.raises(ValueError, match="keys"):
-        items.load_state_dict(batches.state_dict())
-    with pytest.raises(ValueError, match="keys"):
-        batches.load_state_dict(items.state_dict())
+    @pytest.mark.parametrize(
+        "starts",
+        [
+            pytest.param([], id="none"),
+            pytest.param([1], id="not from the start"),
+            pytest.param([0, 5, 5], id="twice at the same step"),
+            pytest.param([0, 5, 3], id="in the wrong order"),
+            pytest.param([0, 11], id="after the saved step"),
+        ],
+    )
+    def test_with_layouts_that_cannot_follow_each_other(
+        self, starts: list[int]
+    ) -> None:
+        state = make_run().state_dict(step=10)
+        [segment] = state["segments"]
+        state["segments"] = [{**segment, "start_step": start} for start in starts]
+        with pytest.raises(ValueError, match="the segments must start at step 0"):
+            TrainingRun.from_state_dict(state)
+
+    def test_without_changing_the_stream(self) -> None:
+        """Someone can catch the error, and go on where they were."""
+        stream = make_run().stream(start_step=3)
+        before = stream.state_dict()
+        with pytest.raises(ValueError, match="seed"):
+            stream.load_state_dict({**before, "step": 9, "seed": 8})
+        assert stream.state_dict() == before
 
 
-@pytest.mark.parametrize("starts", [[], [1], [0, 5, 5], [0, 5, 3], [0, 11]])
-def test_rejects_segments_that_do_not_fit(starts: list[int]) -> None:
-    state = make_run().state_dict(step=10)
-    segment = state["segments"][0]
-    state["segments"] = [{**segment, "start_step": start} for start in starts]
-    with pytest.raises(ValueError, match="segments"):
-        TrainingRun.from_state_dict(state)
-
-
-def test_a_failed_load_leaves_the_stream_unchanged() -> None:
-    stream = make_run().stream(start_step=3)
-    before = stream.state_dict()
-    with pytest.raises(ValueError):
-        stream.load_state_dict({**before, "step": 9, "seed": 8})
-    assert stream.state_dict() == before
-
-
-def test_stream_rejects_a_rank_or_start_outside_its_layout() -> None:
+def test_a_stream_has_to_fit_its_layout(subtests: pytest.Subtests) -> None:
     run = make_run().resume(5, world_size=1)
-    with pytest.raises(ValueError, match="rank"):
+    with (
+        subtests.test("rank"),
+        pytest.raises(ValueError, match=r"rank must be in \[0, 1\)"),
+    ):
         run.stream(rank=1)
-    with pytest.raises(ValueError, match="start_step"):
+    with (
+        subtests.test("start before the layout"),
+        pytest.raises(ValueError, match="start_step must be at least 5"),
+    ):
         run.stream()
-    with pytest.raises(ValueError, match="worker"):
+    with (
+        subtests.test("worker"),
+        pytest.raises(ValueError, match=r"worker must be in \[0, 2\)"),
+    ):
         run.stream(start_step=5).for_worker(2, 2)
-
-
-def test_runs_and_streams_can_be_pickled() -> None:
-    run = make_run().resume(5, world_size=1)
-    stream = run.stream(start_step=6)
-    run_copy, stream_copy = pickle.loads(pickle.dumps((run, stream)))
-    assert run_copy == run
-    assert list(islice(stream_copy, 30)) == list(islice(stream, 30))

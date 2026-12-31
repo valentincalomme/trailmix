@@ -1,0 +1,41 @@
+# Rules that Ruff doesn't have, for ast-grep. `just lint` runs them.
+id: abstract-parameter
+language: python
+files: ["src/**"]
+severity: error
+message: A parameter with a concrete collection as its type
+note: |
+  Ask for no more than the function uses: Iterable to loop over it once, Container for `in`,
+  Sized for len(), Collection for several of these or to loop twice, Sequence for an index,
+  Mapping for keys, or MutableSequence to change it. All are in collections.abc.
+rule:
+  any:
+    # list and list[str], but not list(...) in a default
+    - kind: identifier
+      regex: ^(list|dict|set|frozenset|frozendict)$
+    # tuple[str, ...], but not tuple[int, str], which has a fixed length
+    - kind: generic_type
+      regex: ^tuple\[.*\.\.\.\s*\]$
+  inside:
+    kind: type
+    stopBy: end
+    inside:
+      any:
+        - kind: typed_parameter
+        - kind: typed_default_parameter
+---
+id: unexplained-exception
+language: python
+severity: error
+message: An exception to a rule without an explanation
+note: |
+  Change the code if you can. If the rule is wrong about it, say why in a comment on the line
+  above, and name the rule.
+rule:
+  kind: comment
+  regex: &directive '^#\s*(noqa|nosec|(ruff|ty|type|mypy|pyright|flake8|pylint|fmt|yapf|isort|coverage|pragma|ast-grep-ignore)\s*(:|$))'
+  not:
+    follows:
+      kind: comment
+      not:
+        regex: *directive

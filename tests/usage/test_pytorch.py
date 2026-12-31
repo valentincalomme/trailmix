@@ -129,7 +129,6 @@ def test_leave_an_epoch_early() -> None:
     # --8<-- [end:stop_early]
 
 
-@pytest.mark.filterwarnings("ignore:'set_vital' is deprecated")
 def test_a_loader_that_saves_its_own_state() -> None:
     pytest.importorskip("torchdata")
     dataset = make_dataset()
