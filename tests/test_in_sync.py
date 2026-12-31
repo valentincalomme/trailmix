@@ -12,6 +12,8 @@ from typing import Any
 import pytest
 import yaml
 
+from trailmix import ALGO_VERSION
+
 ROOT = Path(__file__).parents[1]
 
 
@@ -67,3 +69,9 @@ def test_every_job_has_to_pass() -> None:
 def test_the_numpy_extra_is_part_of_the_torch_extra() -> None:
     extras = PROJECT["optional-dependencies"]
     assert set(extras["numpy"]) <= set(extras["torch"])
+
+
+def test_the_changelog_names_the_version_of_the_order() -> None:
+    """People look there when trailmix refuses a saved state."""
+    rows = re.findall(r"^\| \d.* \| (\d+) \|$", read("CHANGELOG.md"), re.MULTILINE)
+    assert int(rows[-1]) == ALGO_VERSION, "add a row to the table in CHANGELOG.md"

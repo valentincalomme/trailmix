@@ -1,6 +1,6 @@
 # Run by prek. `just install` sets it up.
 fail_fast: true
-default_install_hook_types: [pre-commit]
+default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 
 repos:
@@ -43,3 +43,52 @@ repos:
         language: system
         always_run: true
         pass_filenames: false
+
+      - id: commit-message
+        name: 'commit message such as "feat: add a sampler"'
+        entry: just check-message
+        language: system
+        stages: [commit-msg]
+
+      # The format of the changelog entries, which changes/README.md explains
+      - id: entry-name
+        name: changelog entries have a name such as 12.added.md
+        entry: Name it after the pull request and the kind of change, such as 12.added.md
+        language: fail
+        files: ^changes/
+        exclude: ^changes/(README\.md|\.gitignore|(\d+|\+[\w-]+)\.(added|changed|deprecated|removed|fixed|security)(\.\d+)?\.md)$
+
+      - id: entry-text
+        name: changelog entries are one sentence of at most 250 characters
+        entry: \A[A-Z][^\n]{1,248}\.\n?\Z
+        language: pygrep
+        args: [--multiline, --negate]
+        files: ^changes/[^/]+\.\w+(\.\d+)?\.md$
+
+      - id: entry-added
+        name: changelog entries about something added start with Add
+        entry: \AAdd\s
+        language: pygrep
+        args: [--multiline, --negate]
+        files: ^changes/.+\.added\b
+
+      - id: entry-deprecated
+        name: changelog entries about something deprecated start with Deprecate
+        entry: \ADeprecate\s
+        language: pygrep
+        args: [--multiline, --negate]
+        files: ^changes/.+\.deprecated\b
+
+      - id: entry-removed
+        name: changelog entries about something removed start with Remove
+        entry: \ARemove\s
+        language: pygrep
+        args: [--multiline, --negate]
+        files: ^changes/.+\.removed\b
+
+      - id: entry-fixed
+        name: changelog entries about something fixed start with Fix
+        entry: \AFix\s
+        language: pygrep
+        args: [--multiline, --negate]
+        files: ^changes/.+\.(fixed|security)\b

@@ -1,0 +1,48 @@
+name: formats
+# Checks the title, commits and changelog entry of a pull request. It is separate from
+# ci.yml, because it also runs when only the title changes, and the tests don't have to run
+# again for that. The rules of main require this check.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formats-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  formats:
+    # Dependabot writes its own messages, which can be longer
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          fetch-depth: 0
+
+      - name: Check the title and the commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          just check-title "$PR_TITLE"
+          just check-commits "$BASE"
+
+      # Users don't notice the other types of changes, so those need no entry
+      - name: Check that the changelog describes the change
+        if: >-
+          startsWith(github.event.pull_request.title, 'feat') ||
+          startsWith(github.event.pull_request.title, 'fix') ||
+          startsWith(github.event.pull_request.title, 'perf') ||
+          contains(github.event.pull_request.title, '!:')
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          just check-change "$BASE" || {
+            echo "::error::Describe this change in a file in changes/, see changes/README.md. If users won't notice it, give the title another type, such as refactor."
+            exit 1
+          }
