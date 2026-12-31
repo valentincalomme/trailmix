@@ -6,17 +6,20 @@ from dataclasses import dataclass, field
 from operator import index
 from typing import TYPE_CHECKING
 
-from trailmix.feistel import FeistelNetwork
-from trailmix.rounds import random_words
-from trailmix.table import ShuffledTable
+from trailmix._feistel import FeistelNetwork
+from trailmix._rounds import random_words
+from trailmix._table import ShuffledTable
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike
 
-    from trailmix.arrays import IntArray
+    from trailmix._arrays import IntArray
 
 DEFAULT_ROUNDS = 8
 """With fewer rounds, ``benchmarks/quality.py`` finds patterns above `MAX_TABLE`."""
+
+MIN_ROUNDS = 4
+"""With fewer, a Feistel network can't look random in both directions."""
 
 MAX_TABLE = 1024
 """Largest ``n`` that is shuffled in memory.
@@ -65,13 +68,17 @@ class SeekablePermutation:
             # Accepts NumPy integers and rejects floats.
             object.__setattr__(self, name, index(getattr(self, name)))
         if not 1 <= self.n <= _MAX_N:
-            raise ValueError(f"n must be between 1 and 2**64, got {self.n}")
+            msg = f"n must be between 1 and 2**64, got {self.n}"
+            raise ValueError(msg)
         if not 0 <= self.seed < _MAX_KEY:
-            raise ValueError(f"seed must be in [0, 2**64), got {self.seed}")
+            msg = f"seed must be in [0, 2**64), got {self.seed}"
+            raise ValueError(msg)
         if not 0 <= self.epoch < _MAX_KEY:
-            raise ValueError(f"epoch must be in [0, 2**64), got {self.epoch}")
-        if self.rounds < 4 or self.rounds % 2:
-            raise ValueError(f"rounds must be even and at least 4, got {self.rounds}")
+            msg = f"epoch must be in [0, 2**64), got {self.epoch}"
+            raise ValueError(msg)
+        if self.rounds < MIN_ROUNDS or self.rounds % 2:
+            msg = f"rounds must be even and at least {MIN_ROUNDS}, got {self.rounds}"
+            raise ValueError(msg)
         in_memory = self.n <= MAX_TABLE
         words = random_words(
             self.n if in_memory else self.rounds,
@@ -94,12 +101,12 @@ class SeekablePermutation:
     def at(self, position: int) -> int:
         """Return the item at ``position``.
 
-        Raises:
-            IndexError: If ``position`` is not in ``[0, n)``.
+        Raises `IndexError` if ``position`` is not in ``[0, n)``.
         """
         position = index(position)
         if not 0 <= position < self.n:
-            raise IndexError(f"position must be in [0, {self.n}), got {position}")
+            msg = f"position must be in [0, {self.n}), got {position}"
+            raise IndexError(msg)
         # Cycle-walking: the cipher permutes [0, 2**width), so keep applying it
         # until the result is below n. Fewer than 2 steps are needed on average.
         item: int = self._cipher.forward(position)
@@ -110,12 +117,12 @@ class SeekablePermutation:
     def index_of(self, item: int) -> int:
         """Return the position of ``item``. The inverse of `at`.
 
-        Raises:
-            ValueError: If ``item`` is not in ``[0, n)``.
+        Raises `ValueError` if ``item`` is not in ``[0, n)``.
         """
         item = index(item)
         if not 0 <= item < self.n:
-            raise ValueError(f"item must be in [0, {self.n}), got {item}")
+            msg = f"item must be in [0, {self.n}), got {item}"
+            raise ValueError(msg)
         position: int = self._cipher.backward(item)
         while position >= self.n:
             position = self._cipher.backward(position)
@@ -127,20 +134,18 @@ class SeekablePermutation:
         The items are the same as from `at`, only faster for more than about 40
         positions. Needs NumPy.
 
-        Raises:
-            IndexError: If a position is not in ``[0, n)``.
+        Raises `IndexError` if a position is not in ``[0, n)``.
         """
-        from trailmix.arrays import look_up
+        from trailmix._arrays import look_up
 
         return look_up(positions, self.n, self._cipher.forward, IndexError)
 
     def index_of_batch(self, items: ArrayLike) -> IntArray:
         """Return the positions of many items. The inverse of `at_batch`.
 
-        Raises:
-            ValueError: If an item is not in ``[0, n)``.
+        Raises `ValueError` if an item is not in ``[0, n)``.
         """
-        from trailmix.arrays import look_up
+        from trailmix._arrays import look_up
 
         return look_up(items, self.n, self._cipher.backward, ValueError)
 

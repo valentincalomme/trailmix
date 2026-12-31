@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from operator import index
 from typing import TYPE_CHECKING, Any
 
+from trailmix._state import check_same, check_state
 from trailmix._version import ALGO_VERSION
-from trailmix.state import check_same, check_state
 
 if TYPE_CHECKING:
-    from trailmix.epochs import PermutationStream
+    from collections.abc import Mapping
+
+    from trailmix._epochs import PermutationStream
 
 _STATE_KEYS = ("algo_version", "n", "seed", "rounds", "step")
 
@@ -28,7 +29,8 @@ class IndexStream:
         """Start at ``start_step``, counted in items from the start of epoch 0."""
         start_step = index(start_step)
         if start_step < 0:
-            raise ValueError(f"start_step must not be negative, got {start_step}")
+            msg = f"start_step must not be negative, got {start_step}"
+            raise ValueError(msg)
         self._permutations = permutations
         self._step = start_step
 
@@ -70,8 +72,7 @@ class IndexStream:
     def load_state_dict(self, state: Mapping[str, Any]) -> IndexStream:
         """Continue from a saved state, and return the stream itself.
 
-        Raises:
-            ValueError: If the state belongs to another order.
+        Raises `ValueError` if the state belongs to another order.
         """
         check_state(state, _STATE_KEYS)
         check_same(state, {k: v for k, v in self.state_dict().items() if k != "step"})

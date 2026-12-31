@@ -6,13 +6,13 @@ from functools import lru_cache, partial
 from operator import index
 from typing import TYPE_CHECKING
 
-from trailmix.core import DEFAULT_ROUNDS, SeekablePermutation
-from trailmix.stream import IndexStream
+from trailmix._core import DEFAULT_ROUNDS, SeekablePermutation
+from trailmix._stream import IndexStream
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike
 
-    from trailmix.arrays import IntArray
+    from trailmix._arrays import IntArray
 
 _CACHED_EPOCHS = 8
 
@@ -75,32 +75,28 @@ class PermutationStream:
     def at(self, epoch: int, position: int) -> int:
         """Return the item at ``position`` in ``epoch``.
 
-        Raises:
-            IndexError: If ``position`` is not in ``[0, n)``.
+        Raises `IndexError` if ``position`` is not in ``[0, n)``.
         """
         return self._permutation(epoch).at(position)
 
     def position_of(self, epoch: int, item: int) -> int:
         """Return the position of ``item`` in ``epoch``. The inverse of `at`.
 
-        Raises:
-            ValueError: If ``item`` is not in ``[0, n)``.
+        Raises `ValueError` if ``item`` is not in ``[0, n)``.
         """
         return self._permutation(epoch).index_of(item)
 
     def at_batch(self, epoch: int, positions: ArrayLike) -> IntArray:
         """Return the items at many positions in ``epoch``. Needs NumPy.
 
-        Raises:
-            IndexError: If a position is not in ``[0, n)``.
+        Raises `IndexError` if a position is not in ``[0, n)``.
         """
         return self._permutation(epoch).at_batch(positions)
 
     def position_of_batch(self, epoch: int, items: ArrayLike) -> IntArray:
         """Return the positions of many items in ``epoch``. Needs NumPy.
 
-        Raises:
-            ValueError: If an item is not in ``[0, n)``.
+        Raises `ValueError` if an item is not in ``[0, n)``.
         """
         return self._permutation(epoch).index_of_batch(items)
 
@@ -110,13 +106,14 @@ class PermutationStream:
         These are the items that ``stream(start_step)`` gives, so a step is one
         item, and the items can span several epochs.
         """
-        from trailmix.arrays import concatenate, from_range
+        from trailmix._arrays import concatenate, from_range
 
         start_step, count = index(start_step), index(count)
         if start_step < 0 or count < 0:
-            raise ValueError(
+            msg = (
                 f"start_step and count must not be negative, got {start_step}, {count}"
             )
+            raise ValueError(msg)
         parts = []
         while count:
             epoch, position = divmod(start_step, self.n)

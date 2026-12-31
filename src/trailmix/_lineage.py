@@ -2,21 +2,22 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from itertools import groupby
 from operator import index, itemgetter
 from typing import TYPE_CHECKING, Any, NamedTuple
 
+from trailmix._batches import BatchStream
+from trailmix._core import DEFAULT_ROUNDS
+from trailmix._epochs import PermutationStream
+from trailmix._layout import BatchLayout, Remainder
+from trailmix._state import check_state
 from trailmix._version import ALGO_VERSION
-from trailmix.batches import BatchStream
-from trailmix.core import DEFAULT_ROUNDS
-from trailmix.epochs import PermutationStream
-from trailmix.layout import BatchLayout, Remainder
-from trailmix.state import check_state
 
 if TYPE_CHECKING:
-    from trailmix.arrays import IntArray
+    from collections.abc import Mapping
+
+    from trailmix._arrays import IntArray
 
 _STATE_KEYS = ("algo_version", "n", "seed", "rounds", "step", "segments")
 
@@ -76,6 +77,8 @@ class TrainingRun:
 
     __slots__ = ("_permutations", "_segments")
 
+    # These describe one run, and all but the first two are named by the caller
+    # ruff: ignore[too-many-parameters]
     def __init__(
         self,
         n: int,
@@ -89,6 +92,8 @@ class TrainingRun:
     ) -> None:
         """Describe a run from step 0.
 
+        Raises `ValueError` if a value is out of range, or if an epoch has no batch.
+
         Args:
             n: Number of items in the dataset.
             seed: Any integer in ``[0, 2**64)``.
@@ -98,9 +103,6 @@ class TrainingRun:
                 ranks: ``"pad"``, ``"drop"`` or ``"uneven"``. See `BatchLayout`.
             drop_last: Whether each rank leaves out a last batch that is not full.
             rounds: See `SeekablePermutation`.
-
-        Raises:
-            ValueError: If a value is out of range, or if an epoch has no batch.
         """
         self._permutations = PermutationStream(n, seed, rounds=rounds)
         layout = BatchLayout(batch_size, world_size, remainder, drop_last)
@@ -146,8 +148,7 @@ class TrainingRun:
         The batch can be empty at the last step of an epoch if the remainder
         policy is ``"uneven"``.
 
-        Raises:
-            IndexError: If the step is negative or the rank did not exist then.
+        Raises `IndexError` if the step is negative or the rank did not exist then.
         """
         epoch, positions = self._positions(step, rank)
         permutation = self._permutations.permutation(epoch)
@@ -161,15 +162,15 @@ class TrainingRun:
         to load the coming batches into a cache. For many items it is much faster
         than one call to `batch` per step. Needs NumPy.
 
-        Raises:
-            ValueError: If ``count`` is negative.
-            IndexError: If a step is negative or the rank does not exist then.
+        Raises `ValueError` if ``count`` is negative, and `IndexError` if a step is
+        negative or the rank does not exist then.
         """
-        from trailmix.arrays import concatenate, from_range
+        from trailmix._arrays import concatenate, from_range
 
         step, count = index(step), index(count)
         if count < 0:
-            raise ValueError(f"count must not be negative, got {count}")
+            msg = f"count must not be negative, got {count}"
+            raise ValueError(msg)
         steps = [self._positions(s, rank) for s in range(step, step + count)]
         batches: list[IntArray] = []
         for epoch, group in groupby(steps, key=itemgetter(0)):
@@ -186,8 +187,7 @@ class TrainingRun:
     def epoch_of(self, step: int) -> int:
         """Return the epoch that ``step`` belongs to.
 
-        Raises:
-            IndexError: If ``step`` is negative.
+        Raises `IndexError` if ``step`` is negative.
         """
         return self._find(self._segment_at(step), step)[0]
 
@@ -196,8 +196,7 @@ class TrainingRun:
 
         That is also the number of steps finished when the epoch is complete.
 
-        Raises:
-            IndexError: If ``step`` is negative.
+        Raises `IndexError` if ``step`` is negative.
         """
         n = self._permutations.n
         epoch = self.epoch_of(step)
@@ -218,8 +217,7 @@ class TrainingRun:
     def locate(self, step: int) -> StepItems:
         """Return the epoch and the items of all ranks at ``step``.
 
-        Raises:
-            IndexError: If ``step`` is negative.
+        Raises `IndexError` if ``step`` is negative.
         """
         ranks = range(self._segment_at(step).layout.world_size)
         batches = tuple(self.batch(step, rank) for rank in ranks)
@@ -231,8 +229,7 @@ class TrainingRun:
         There is one use in most cases, more if the item also served as padding,
         and none if the layout dropped it.
 
-        Raises:
-            ValueError: If ``item`` is not in ``[0, n)`` or ``epoch`` is negative.
+        Raises `ValueError` if ``item`` is not in ``[0, n)`` or ``epoch`` is negative.
         """
         n = self._permutations.n
         position = self._permutations.position_of(epoch, item)
@@ -263,9 +260,8 @@ class TrainingRun:
         This answers whether a checkpoint saved after ``before_step`` steps has
         seen the item. It takes one lookup per epoch.
 
-        Raises:
-            ValueError: If ``item`` is not in ``[0, n)``.
-            IndexError: If ``before_step`` is negative.
+        Raises `ValueError` if ``item`` is not in ``[0, n)``, and `IndexError` if
+        ``before_step`` is negative.
         """
         return tuple(
             use
@@ -290,16 +286,15 @@ class TrainingRun:
         change. Layout changes recorded at or after ``step`` are forgotten, which
         is what going back to an earlier checkpoint means.
 
+        Raises `ValueError` if a value is out of range, or if an epoch has no batch, and
+        `IndexError` if ``step`` is negative.
+
         Args:
             step: Number of steps finished before the change.
             batch_size: New value, or ``None`` to keep the current one.
             world_size: New value, or ``None`` to keep the current one.
             remainder: New value, or ``None`` to keep the current one.
             drop_last: New value, or ``None`` to keep the current one.
-
-        Raises:
-            ValueError: If a value is out of range, or if an epoch has no batch.
-            IndexError: If ``step`` is negative.
         """
         old = self.layout
         layout = BatchLayout(
@@ -320,8 +315,7 @@ class TrainingRun:
         The state is the same on every rank. Pass the number of steps the model
         was trained on. A data loader that reads ahead is further than that.
 
-        Raises:
-            IndexError: If ``step`` is negative.
+        Raises `IndexError` if ``step`` is negative.
         """
         self._segment_at(step)
         return {
@@ -342,8 +336,7 @@ class TrainingRun:
     def from_state_dict(cls, state: Mapping[str, Any]) -> TrainingRun:
         """Rebuild a run, with all its layouts, from `state_dict`.
 
-        Raises:
-            ValueError: If the state has another algorithm version or is invalid.
+        Raises `ValueError` if the state has another algorithm version or is invalid.
         """
         check_state(state, _STATE_KEYS)
         starts = [segment["start_step"] for segment in state["segments"]]
@@ -353,10 +346,11 @@ class TrainingRun:
             or starts != sorted(set(starts))
             or state["step"] < starts[-1]
         ):
-            raise ValueError(
+            msg = (
                 "the segments must start at step 0, increase, and not pass "
                 f"step {state['step']}, got {starts}"
             )
+            raise ValueError(msg)
         parameters = {name: state[name] for name in ("n", "seed", "rounds")}
         first, *later = (
             {key: value for key, value in segment.items() if key != "start_step"}
@@ -370,7 +364,8 @@ class TrainingRun:
     def _resume(self, step: int, layout: BatchLayout) -> TrainingRun:
         step = index(step)
         if step < 0:
-            raise IndexError(f"step must not be negative, got {step}")
+            msg = f"step must not be negative, got {step}"
+            raise IndexError(msg)
         self._check_layout(layout)
         kept = tuple(s for s in self._segments if s.start_step < step)
         if not kept:
@@ -390,9 +385,8 @@ class TrainingRun:
 
     def _check_layout(self, layout: BatchLayout) -> None:
         if layout.steps(self._permutations.n) == 0:
-            raise ValueError(
-                f"{self._permutations.n} items are too few for one step with {layout}"
-            )
+            msg = f"{self._permutations.n} items are too few for one step with {layout}"
+            raise ValueError(msg)
 
     def _positions(self, step: int, rank: int) -> tuple[int, range]:
         """Return the epoch of a batch, and its positions there.
@@ -403,9 +397,8 @@ class TrainingRun:
         segment = self._segment_at(step)
         layout = segment.layout
         if not 0 <= rank < layout.world_size:
-            raise IndexError(
-                f"rank must be in [0, {layout.world_size}) at step {step}, got {rank}"
-            )
+            msg = f"rank must be in [0, {layout.world_size}) at step {step}, got {rank}"
+            raise IndexError(msg)
         epoch, offset, step_in_epoch = self._find(segment, step)
         items = layout.items_on_rank(self._permutations.n - offset, rank)
         start = step_in_epoch * layout.batch_size
@@ -419,7 +412,8 @@ class TrainingRun:
     def _segment_at(self, step: int) -> Segment:
         step = index(step)
         if step < 0:
-            raise IndexError(f"step must not be negative, got {step}")
+            msg = f"step must not be negative, got {step}"
+            raise IndexError(msg)
         return next(s for s in reversed(self._segments) if s.start_step <= step)
 
     def _find(self, segment: Segment, step: int) -> tuple[int, int, int]:

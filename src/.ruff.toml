@@ -1,2 +1,8 @@
 # Added to the settings for all code
 extend = "../.config/ruff.toml"
+
+[lint]
+extend-ignore = [
+    # NumPy is optional, so `_arrays` is only loaded when someone asks for an array
+    "import-outside-top-level",
+]

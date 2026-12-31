@@ -1,8 +1,14 @@
 """A stored shuffle, for sizes at which a Feistel network is not random enough."""
 
+from __future__ import annotations
+
 from array import array
-from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from trailmix._rounds import Blocks
 
 
 class ShuffledTable:
@@ -24,18 +30,18 @@ class ShuffledTable:
         self._items = array("Q", items)
         self._positions = array("Q", sorted(range(n), key=items.__getitem__))
 
-    def forward(self, block: Any) -> Any:
+    def forward(self, block: Blocks) -> Blocks:
         """Return the item at a position, or an array of items."""
         return _look_up(self._items, block)
 
-    def backward(self, block: Any) -> Any:
+    def backward(self, block: Blocks) -> Blocks:
         """Return the position of an item, or an array of positions."""
         return _look_up(self._positions, block)
 
 
-def _look_up(table: "array[int]", index: Any) -> Any:
+def _look_up(table: array[int], index: Blocks) -> Blocks:
     if isinstance(index, int):
         return table[index]
-    from trailmix.arrays import as_array
+    from trailmix._arrays import as_array
 
     return as_array(table)[index]

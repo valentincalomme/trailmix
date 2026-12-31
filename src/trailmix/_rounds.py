@@ -2,9 +2,15 @@
 
 from hashlib import shake_256
 from struct import unpack
-from typing import Any
+from typing import Any, TypeAlias
 
 from trailmix._version import ALGO_VERSION
+
+Blocks: TypeAlias = Any
+"""An integer, or a ``uint64`` array. What goes in is also what comes out.
+
+A type variable would say so, but ty loses track of one behind an operator.
+"""
 
 _PREFIX = b"permstream"
 """Part of the order. A new package name must not change it."""
@@ -31,7 +37,7 @@ def random_words(
     return unpack(f"<{count}Q", shake_256(message).digest(8 * count))
 
 
-def mix(half: Any, key: int) -> Any:
+def mix(half: Blocks, key: int) -> Blocks:
     """Return 32 pseudorandom bits for one half of a block.
 
     ``half`` is an integer below ``2**32`` or a ``uint64`` array of them. The mask
