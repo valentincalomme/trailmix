@@ -1,0 +1,5 @@
+# Added to the settings for all code
+extend = "../.config/ruff.toml"
+
+[lint.per-file-ignores]
+"*" = ["D"] # The names say what is tested

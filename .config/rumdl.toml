@@ -1,0 +1,26 @@
+# Checks and formats Markdown. rumdl finds this file by itself, as do editors.
+[global]
+flavor = "mkdocs" # Zensical reads the same Markdown
+disable = [
+    # A paragraph is one line, so that a diff shows which one changed
+    "line-length",
+    # Pages get headings from docstrings and included files, which rumdl doesn't see
+    "link-fragments",
+]
+
+[per-file-ignores]
+# Towncrier writes it, with two blank lines between versions
+"CHANGELOG.md" = ["no-multiple-blanks"]
+# An entry is one sentence without a heading
+"changes/*.md" = ["first-line-heading"]
+# It only includes the real one
+"docs/reference/benchmarks.md" = ["first-line-heading"]
+
+[no-inline-html]
+allowed-elements = [
+    "div", # The top of the home page, and the cards
+    "img", # Markdown can't set the size of the logo in the README
+]
+
+[single-title]
+front-matter-title = "" # The title above a page is the one for the browser

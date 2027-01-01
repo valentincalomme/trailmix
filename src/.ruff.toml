@@ -1,0 +1,2 @@
+# Added to the settings for all code
+extend = "../.config/ruff.toml"

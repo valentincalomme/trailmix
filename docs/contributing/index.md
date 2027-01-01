@@ -6,15 +6,15 @@
 
 ## Set up the project
 
-You need [uv](https://docs.astral.sh/uv/), [just](https://just.systems) and [prek](https://prek.j178.dev). [mise](https://mise.jdx.dev/getting-started.html) installs all three, with the versions that this repository uses:
+You need [uv](https://docs.astral.sh/uv/) and [just](https://just.systems). [mise](https://mise.jdx.dev/getting-started.html) installs both, with the versions that this repository uses:
 
 ```sh
 mise trust && mise install
-just hooks   # installs the git hooks
-just check   # runs the linter, type checker and tests
+just install   # sets up .venv and the git hooks
+just check     # runs the linter, type checker and tests
 ```
 
-The first `just check` downloads PyTorch, which is large.
+`just install` downloads PyTorch, which is large.
 
 `just` lists all commands. The workflows and the git hooks call the same ones. These are the ones you need most:
 

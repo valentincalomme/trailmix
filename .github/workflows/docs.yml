@@ -1,44 +1,43 @@
 name: Docs
-
+# Publishes the documentation to GitHub Pages. ci.yml checks that it can be built.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  # The site goes public only when somebody starts this workflow by hand on main
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# Let a running deployment finish
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          python-version: "3.13"
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4.0.0
-        with:
-          just-version: "1.60.0"
-      - run: just test-examples
-      - run: just docs
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name == 'workflow_dispatch'
+      - uses: $/.github/actions/setup
+
+      - name: Build the documentation
+        run: just docs
+
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
 
-  # The site goes public only when somebody starts this workflow by hand on main.
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       pages: write
-      id-token: write
+      id-token: write # GitHub Pages uses it to check where the site comes from
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v6
-      - uses: actions/deploy-pages@v5
+      - name: Publish to GitHub Pages
         id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

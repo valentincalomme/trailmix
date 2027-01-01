@@ -1,0 +1,35 @@
+# Dependabot is a part of GitHub that opens a pull request when something we use has a new
+# version. The actions in our workflows are pinned to a commit (release.yml says why), so
+# without it they would never get fixes. Nothing changes until someone merges one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    # The first one also covers .github/workflows and action.yml
+    directories:
+      - /
+      - /.github/actions/*
+    schedule:
+      interval: weekly
+    # New versions wait a week, so that a bad one can be noticed first
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    # pyproject.toml has the lowest versions that work, which `just test-lowest` tests.
+    # Only uv.lock should get the newest ones.
+    versioning-strategy: lockfile-only
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+    commit-message:
+      prefix: build

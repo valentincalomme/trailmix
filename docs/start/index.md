@@ -16,7 +16,7 @@ You describe a training run, train with its batches, and can then ask what happe
     pip install trailmix
     ```
 
-The package needs Python 3.10 or newer. The core has no dependencies. Two extras add more:
+The package needs Python 3.11 or newer. The core has no dependencies. Two extras add more:
 
 | Extra | Adds |
 |---|---|

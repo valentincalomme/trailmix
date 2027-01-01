@@ -1,0 +1,13 @@
+# How `just test` measures which code the tests run.
+[run]
+branch = true
+source_pkgs = ["trailmix"]
+
+[report]
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_also = [
+    # The body of a method in a Protocol, which only describes a type
+    '^\s*\.\.\.$',
+]

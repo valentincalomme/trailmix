@@ -22,7 +22,7 @@ The technique is not new. It is a Feistel network with cycle-walking, which alre
 
 ## Install
 
-You need Python 3.10 or later. There are no required dependencies.
+You need Python 3.11 or later. There are no required dependencies.
 
 ```sh
 uv add trailmix

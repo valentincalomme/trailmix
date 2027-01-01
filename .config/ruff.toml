@@ -1,0 +1,14 @@
+# Ruff doesn't look in this folder by itself. Each folder with code has a .ruff.toml that
+# starts from these settings, and adds what is different there.
+cache-dir = "../.ruff_cache" # One for all folders
+line-length = 88
+src = ["..", "../src"] # Otherwise, the folders with a .ruff.toml take trailmix for a dependency
+
+[lint]
+# ANN because ty does not report functions without annotations.
+select = ["E", "F", "I", "UP", "B", "D", "ANN", "RUF"]
+# Any is used on purpose where a value is an integer or an array.
+ignore = ["ANN401"]
+
+[lint.pydocstyle]
+convention = "google"

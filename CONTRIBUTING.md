@@ -5,7 +5,7 @@ Thank you for helping! [How to help](https://valentincalomme.github.io/trailmix/
 The easiest way to start is with [mise](https://mise.jdx.dev/getting-started.html):
 
 ```sh
-mise trust && mise install   # installs uv, just and prek
-just hooks                   # installs the git hooks
+mise trust && mise install   # installs uv and just
+just install                 # sets up .venv and the git hooks
 just check                   # runs the linter, type checker and tests
 ```

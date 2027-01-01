@@ -1,6 +1,7 @@
 """Training in several processes that talk to each other, on the CPU."""
 
 import json
+import os
 from collections import Counter
 from pathlib import Path
 from typing import Any
@@ -64,9 +65,10 @@ def train(
         Path(folder, "log.json").write_text(json.dumps(log))
         checkpoint.write_text(json.dumps(sampler.run.state_dict(step)))
     dist.barrier()
-    # PyTorch 2.1 can freeze on exit if the model outlives the process group.
-    del model
-    dist.destroy_process_group()
+    # Don't destroy the process group, now or when Python exits. PyTorch 2.1 then waits
+    # for a thread, and that thread can be waiting for the lock of the interpreter that
+    # this one holds. Everything is written, so there is nothing left to clean up.
+    os._exit(0)
 
 
 def launch(folder: Path, world_size: int, steps: int, **options: Any) -> Log:

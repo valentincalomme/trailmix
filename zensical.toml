@@ -18,50 +18,50 @@ watch = ["tests/usage", "benchmarks"]
 
 # Each part is a tab, and its index.md is the page behind the name of the tab.
 nav = [
-  { "Home" = "index.md" },
-  { "Get started" = [
-    "start/index.md",
-    { "Find the record behind a loss spike" = "start/tutorial.md" },
-  ] },
-  { "Guides" = [
-    "guides/index.md",
-    { "Ask about a run" = [
-      { "Answer lineage questions" = "guides/lineage.md" },
-      { "Save and resume" = "guides/resuming.md" },
+    { "Home" = "index.md" },
+    { "Get started" = [
+        "start/index.md",
+        { "Find the record behind a loss spike" = "start/tutorial.md" },
     ] },
-    { "Train with it" = [
-      { "Use it with PyTorch" = "guides/pytorch.md" },
-      { "Use it with Hugging Face" = "guides/hugging-face.md" },
-      { "Train on several ranks" = "guides/ranks.md" },
-      { "Write your own loader" = "guides/data-loading.md" },
-      { "Solve problems" = "guides/problems.md" },
+    { "Guides" = [
+        "guides/index.md",
+        { "Ask about a run" = [
+            { "Answer lineage questions" = "guides/lineage.md" },
+            { "Save and resume" = "guides/resuming.md" },
+        ] },
+        { "Train with it" = [
+            { "Use it with PyTorch" = "guides/pytorch.md" },
+            { "Use it with Hugging Face" = "guides/hugging-face.md" },
+            { "Train on several ranks" = "guides/ranks.md" },
+            { "Write your own loader" = "guides/data-loading.md" },
+            { "Solve problems" = "guides/problems.md" },
+        ] },
+        { "Work with many items" = [
+            { "Look up many items with NumPy" = "guides/numpy.md" },
+            { "Look ahead" = "guides/look-ahead.md" },
+            { "Use the order on its own" = "guides/cookbook.md" },
+        ] },
+        { "Understand it" = [
+            { "Why compute the order?" = "guides/why.md" },
+            { "How it works" = "guides/how-it-works.md" },
+            { "Related work" = "guides/related-work.md" },
+        ] },
     ] },
-    { "Work with many items" = [
-      { "Look up many items with NumPy" = "guides/numpy.md" },
-      { "Look ahead" = "guides/look-ahead.md" },
-      { "Use the order on its own" = "guides/cookbook.md" },
+    { "Reference" = [
+        "reference/index.md",
+        { "Training runs and lineage" = "reference/lineage.md" },
+        { "Permutations" = "reference/permutations.md" },
+        { "PyTorch" = "reference/torch.md" },
+        { "Saved state" = "reference/state.md" },
+        { "Guarantees and limits" = "reference/guarantees.md" },
+        { "Benchmarks" = "reference/benchmarks.md" },
     ] },
-    { "Understand it" = [
-      { "Why compute the order?" = "guides/why.md" },
-      { "How it works" = "guides/how-it-works.md" },
-      { "Related work" = "guides/related-work.md" },
+    { "Contribute" = [
+        "contributing/index.md",
+        { "Design decisions" = "contributing/decisions.md" },
+        { "Steps, ranks and resuming" = "contributing/steps-and-ranks.md" },
+        { "Odd bit widths" = "contributing/odd-widths.md" },
     ] },
-  ] },
-  { "Reference" = [
-    "reference/index.md",
-    { "Training runs and lineage" = "reference/lineage.md" },
-    { "Permutations" = "reference/permutations.md" },
-    { "PyTorch" = "reference/torch.md" },
-    { "Saved state" = "reference/state.md" },
-    { "Guarantees and limits" = "reference/guarantees.md" },
-    { "Benchmarks" = "reference/benchmarks.md" },
-  ] },
-  { "Contribute" = [
-    "contributing/index.md",
-    { "Design decisions" = "contributing/decisions.md" },
-    { "Steps, ranks and resuming" = "contributing/steps-and-ranks.md" },
-    { "Odd bit widths" = "contributing/odd-widths.md" },
-  ] },
 ]
 
 [project.extra]
@@ -78,21 +78,21 @@ link = "https://pypi.org/project/trailmix/"
 [project.theme]
 language = "en"
 features = [
-  "content.action.edit",
-  "content.code.copy",
-  "content.tabs.link",
-  "navigation.footer",
-  "navigation.indexes",
-  "navigation.instant",
-  "navigation.instant.progress",
-  "navigation.path",
-  "navigation.sections",
-  "navigation.tabs",
-  "navigation.tabs.sticky",
-  "navigation.top",
-  "navigation.tracking",
-  "search.highlight",
-  "toc.follow",
+    "content.action.edit",
+    "content.code.copy",
+    "content.tabs.link",
+    "navigation.footer",
+    "navigation.indexes",
+    "navigation.instant",
+    "navigation.instant.progress",
+    "navigation.path",
+    "navigation.sections",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
+    "navigation.top",
+    "navigation.tracking",
+    "search.highlight",
+    "toc.follow",
 ]
 
 [project.theme.icon]

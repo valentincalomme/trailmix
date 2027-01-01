@@ -1,63 +1,180 @@
-# All commands of this repository. Run `just` to list them.
-# The git hooks and the workflows call these recipes too.
+# The only place where commands are written. CI and the git hooks call these too.
+
+set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+
+# The oldest and newest supported version, and the one without a final release
+
+oldest := "3.11"
+newest := "3.15"
+upcoming := "3.16"
+
+# Runs in an environment of its own, and leaves .venv and uv.lock as they are
 
 isolated := "uv run --isolated --no-default-groups --group test"
+pytest := "pytest -c .config/pytest.toml --rootdir . --cov-config .config/coverage.toml"
 
-_default:
+# Without --dir, towncrier looks for the changes in .config
+
+towncrier := "--config .config/towncrier.toml --dir ."
+
+# PyTorch and the real loaders. They are large, so only the recipes that need them ask for them.
+
+loaders := "--group integrations"
+code := "src tests benchmarks"
+
+# List the commands
+default:
     @just --list
 
-# Run the checks to pass before every commit: lint, types and tests
+# Set up .venv and the git hooks
+[group("setup")]
+install:
+    uv sync {{ loaders }}
+    uv run prek install --prepare-hooks
+
+# Upgrade uv, just and all dependencies. Needs mise.
+[group("setup")]
+upgrade:
+    mise upgrade --bump
+    mise lock
+    uv lock --upgrade
+    uv sync {{ loaders }}
+
+# Run the linters, type checker and tests
+[group("check")]
 check: lint typecheck test
 
-# Run everything that the workflows run
-ci: lint typecheck loaders test test-all docs
+# Run what CI runs, except for the other systems and Python versions
+[group("check")]
+ci: check changes docs build
 
-# Check the formatting and lint the code
+# Run the linters, and all git hooks that check files
+[group("check")]
 lint:
-    uv run ruff format --check
-    uv run ruff check
+    uv run actionlint
+    just --fmt --check
+    uv run deptry src
+    uv run ruff check --no-fix {{ code }}
+    uv run ruff format --check {{ code }}
+    uv run rumdl check .
+    uv run ryl check --config-file .config/ryl.toml .
+    uv run ryl format --config-file .config/ryl.toml --check .
+    uv run tombi lint --offline --error-on-warnings
+    uv run tombi format --offline --check
+    uv run zizmor --offline --no-progress .
+    uv run prek run --all-files --skip lint --skip typecheck
 
-# Format the code and fix what ruff can fix
-fix:
-    uv run ruff check --fix
-    uv run ruff format
-
-# Check the types with ty
+# Run the type checker
+[group("check")]
 typecheck:
-    uv run --group integrations ty check
+    uv run {{ loaders }} ty check --config-file .config/ty.toml
 
-# Run the tests with NumPy, PyTorch and the real loaders: just test -k lineage
+# Fix what the linters can fix, and format the code
+[group("check")]
+fix:
+    just --fmt
+    uv run ruff check --fix {{ code }}
+    uv run ruff format {{ code }}
+    uv run rumdl fmt .
+    uv run ryl format --config-file .config/ryl.toml .
+    uv run tombi format --offline
+
+# Check the messages of the commits that are not on main yet
+[group("check")]
+check-commits base="origin/main":
+    uv run cz --config .config/commitizen.toml check --rev-range {{ quote(base + "..HEAD") }}
+
+# Check the title of a pull request, which has the same format as a commit
+[group("check")]
+check-title title:
+    uv run cz --config .config/commitizen.toml check --message={{ quote(title) }}
+
+# Check that a branch adds or changes an entry for the changelog, or is a release
+[group("check")]
+check-change base="origin/main":
+    uv run towncrier check {{ towncrier }} --compare-with {{ quote(base) }}
+
+# Check one commit message. The git hook calls this.
+[private]
+check-message file:
+    @uv run cz --config .config/commitizen.toml check --commit-msg-file {{ quote(file) }}
+
+# Run all tests and check that they cover every line, or run some, such as `just test -k lineage`
+[group("test")]
 test *args:
-    uv run --group integrations pytest {{ args }}
+    uv run {{ loaders }} {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
 
-# Fail if a real loader is missing, where the tests would only be skipped
-loaders:
-    uv run --group integrations python -c "import datasets, torch, torchdata"
+# Run the tests on one Python version, such as 3.14, without and with NumPy
+[group("test")]
+test-on python *args:
+    {{ isolated }} --python {{ python }} {{ pytest }} {{ args }}
+    {{ isolated }} --python {{ python }} --extra numpy {{ pytest }} {{ args }}
 
-# Run the tests on one Python version, without and with NumPy: just test-on 3.12
-test-on python:
-    {{ isolated }} --python {{ python }} pytest
-    {{ isolated }} --python {{ python }} --extra numpy pytest
+# Run the tests with the lowest versions that pyproject.toml allows
+[group("test")]
+test-lowest *args:
+    {{ isolated }} --python {{ oldest }} --resolution lowest-direct {{ loaders }} --extra torch {{ pytest }} {{ args }}
 
-# Run the tests with the oldest versions that pyproject.toml allows
-test-lowest:
-    uv run --isolated --no-project --python 3.10 --with . --with pytest --with hypothesis --with "numpy==1.24.*" --with "torch==2.1.*" --with "torchdata==0.8.*" pytest
+# Run the tests with the newest versions that exist, instead of those in uv.lock
+[group("test")]
+test-highest *args:
+    {{ isolated }} --python {{ newest }} --upgrade {{ loaders }} --extra torch {{ pytest }} {{ args }}
 
-# Run the tests on every supported Python version, and with the oldest dependencies
-test-all: (test-on "3.10") (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") test-lowest
+# Run the tests on the upcoming Python. Without NumPy, which has no wheels for it yet.
+[group("test")]
+test-upcoming *args:
+    {{ isolated }} --python {{ upcoming }} --upgrade {{ pytest }} {{ args }}
+
+# Run the tests on every supported version, and with the lowest and highest dependencies
+[group("test")]
+test-all: (test-on "3.11") (test-on "3.12") (test-on "3.13") (test-on "3.14") (test-on "3.15") test-lowest test-highest
 
 # Test the examples that the docs and the README show
-test-examples:
-    uv run pytest tests/usage tests/test_docs.py tests/test_readme.py
+[group("test")]
+test-examples: (test "tests/usage tests/test_docs.py tests/test_readme.py")
 
-# Build the site into site/
+# Build the documentation in site/, failing on any warning
+[group("docs")]
 docs:
-    uv run --group docs zensical build --clean --strict
+    uv run python -m zensical build --clean --strict
 
-# Preview the site while you write
+# Show the documentation while you work on it
+[group("docs")]
 serve-docs:
-    uv run --group docs zensical serve
+    uv run python -m zensical serve
 
-# Install the git hooks
-hooks:
-    prek install --prepare-hooks
+# Build the package, slim the wheel, try it on its own, and check how PyPI will show it
+[group("release")]
+build:
+    @# The wheel is made from the source distribution, so this fails if a file is missing there
+    uv build --clear --out-dir built
+    uv build --sdist --clear
+    uv run --group release slimify slim --config .config/slimify.toml built/*.whl -o dist
+    uv run --group release slimify verify built/*.whl dist/*.whl
+    @# This fails if the wheel in dist was not slimmed
+    uv run --group release slimify check dist/*.whl --forbid-comments all
+    @# Only the wheel can give it the package, and nothing else is installed
+    uv run --isolated --no-project --with "{{ justfile_directory() }}/dist/trailmix-$(uv version --short)-py3-none-any.whl" python -I -c "from trailmix import TrainingRun; print(TrainingRun(n=10, seed=42, batch_size=2).batch(step=1, rank=0))"
+    uv run --group release twine check --strict dist/*
+
+# Describe a change for the changelog, such as `just change added 12` for pull request 12
+[group("release")]
+change type pull="+":
+    uv run towncrier create {{ towncrier }} {{ pull }}.{{ type }}.md
+
+# Show what the changelog will say about the next release
+[group("release")]
+changes:
+    uv run towncrier build {{ towncrier }} --draft --version next
+
+# Set the version and date the changelog, such as `just release 0.1.0`. Publishes nothing.
+[group("release")]
+release version:
+    uv run --group release bump-my-version bump --config-file .config/bumpversion.toml --current-version "$(uv version --short)" --new-version {{ version }}
+    uv lock
+    uv run towncrier build {{ towncrier }} --yes --version "$(uv version --short)"
+
+# Print what the changelog says about a version. A final one includes its trial versions.
+[group("release")]
+notes version:
+    @awk '/^## / { found = index($2 "rc", "{{ version }}rc") == 1; if (found && $2 != "{{ version }}") print; next } found { print; lines++ } END { exit !lines }' CHANGELOG.md
