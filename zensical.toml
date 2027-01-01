@@ -60,6 +60,7 @@ nav = [
     { "Contribute" = [
         "contributing/index.md",
         { "Commits and pull requests" = "contributing/pull-requests.md" },
+        { "Release a version" = "contributing/releasing.md" },
         { "Design decisions" = "contributing/decisions.md" },
         { "Steps, ranks and resuming" = "contributing/steps-and-ranks.md" },
         { "Odd bit widths" = "contributing/odd-widths.md" },
