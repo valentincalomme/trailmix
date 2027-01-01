@@ -9,8 +9,8 @@ from trailmix._version import ALGO_VERSION
 def check_state(state: Mapping[str, Any], keys: Iterable[str]) -> None:
     """Refuse a state from another algorithm, or one that is damaged.
 
-    Everything in a state is an integer, except for the segments of a run, which
-    `check_segments` looks at.
+    Everything in a state is an integer, except for the name of the dataset of a run,
+    and its segments, which `check_segments` looks at.
 
     Raises `ValueError` if the state cannot be used. Continuing would silently give a
     different order.
@@ -23,7 +23,10 @@ def check_state(state: Mapping[str, Any], keys: Iterable[str]) -> None:
         )
         raise ValueError(msg)
     _check_keys("the state", state, keys)
-    _check_integers("the state", state, set(state) - {"segments"})
+    _check_integers("the state", state, set(state) - {"dataset", "segments"})
+    if not isinstance(state.get("dataset"), str | None):
+        msg = f"the state must have text or null as dataset, got {state['dataset']!r}"
+        raise ValueError(msg)
 
 
 def check_segments(segments: object, layout_keys: Collection[str]) -> None:

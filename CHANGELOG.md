@@ -15,7 +15,7 @@ A saved state only works with the order that it was saved with. Its `algo_versio
 ### Added
 
 - Add `TrainingRun`, which tells you which items every rank used at any training step, and at which steps an item was used, without a log.
-- Add saving and resuming of a training run as a small dictionary, also with another batch size or number of ranks. A damaged dictionary is refused.
+- Add saving and resuming of a training run as a small dictionary, also with another batch size or number of ranks. A damaged dictionary is refused, and so is one of a dataset with another name.
 - Add `LineageBatchSampler`, a batch sampler for the `DataLoader` of PyTorch, with `trailmix[torch]`. It also works with Accelerate and the `Trainer` of Hugging Face.
 - Add `schedule`, which gives the items or batches of the next steps, so that a loader can fetch them early.
 - Add support for NumPy arrays, to look up many items at once, with `trailmix[numpy]`.

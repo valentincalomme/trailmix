@@ -84,6 +84,22 @@ For example, the dataset has grown since the state was saved:
 
 A changed dataset has another order, so this run cannot continue on it. Start a new `TrainingRun` for the new dataset, and keep the old state for questions about the old steps.
 
+### Give the dataset a name
+
+A dataset can also change and keep its size. A state then looks like it fits, but lineage points to other records. Give each version of the dataset a name, and a state of another version is refused:
+
+```python
+--8<-- "tests/usage/test_resuming.py:other_name"
+```
+
+```text title="Error"
+--8<-- "tests/usage/output/other_name.txt"
+```
+
+The package does not look at the data itself, so change the name when the data changes. If only the state or only the run has a name, the state is accepted and the name is kept.
+
+### Use the version that saved the state
+
 A state saved with another version of the order gives:
 
 ```text title="Error"

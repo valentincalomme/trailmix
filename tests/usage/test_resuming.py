@@ -96,6 +96,19 @@ def test_a_state_of_another_dataset_is_refused() -> None:
     assert str(error.value) == (OUTPUT / "other_dataset.txt").read_text().strip()
 
 
+def test_a_state_of_a_dataset_with_another_name_is_refused() -> None:
+    old = TrainingRun(n=1000, seed=42, batch_size=4, dataset="wiki-2026-11")
+    state = old.state_dict(step=500)
+
+    # --8<-- [start:other_name]
+    run = TrainingRun(n=1000, seed=42, batch_size=4, dataset="wiki-2026-12")
+
+    with pytest.raises(ValueError, match="wiki-2026-11") as error:
+        run.load_state_dict(state)
+    # --8<-- [end:other_name]
+    assert str(error.value) == (OUTPUT / "other_name.txt").read_text().strip()
+
+
 def test_a_state_of_another_order_is_refused() -> None:
     state = TrainingRun(n=1000, seed=42, batch_size=4).state_dict(step=500)
     state["algo_version"] = 999
@@ -106,7 +119,9 @@ def test_a_state_of_another_order_is_refused() -> None:
 
 
 def test_the_state_format() -> None:
-    run = TrainingRun(n=1000, seed=42, batch_size=4, world_size=2)
+    run = TrainingRun(
+        n=1000, seed=42, batch_size=4, world_size=2, dataset="wiki-2026-12"
+    )
     run = run.resume(100, batch_size=8, world_size=3)
 
     saved = json.loads((OUTPUT / "state.json").read_text())
