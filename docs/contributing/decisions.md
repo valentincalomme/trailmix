@@ -29,6 +29,10 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 *Decided.* From 1.0 on, every version can read the states of 1.0 and later, also after the order changed. Before 1.0, a version with another order refuses older states. That leaves room to improve the order while few people depend on it. The price is that answers about an early run can need the version that saved its state. After 1.0, the price is that every released order stays in the code.
 
+### The order is described outside the code
+
+*Working choice.* [The specification](../reference/specification.md) is enough to rebuild the order without the package, so an old answer can still be checked when no version of it installs any more. A test follows the same description and compares the results. The price is that a new version of the order needs a new description.
+
 ### Eight rounds, and a stored list up to 1,024 items
 
 *Working choice.* With fewer rounds the order shows patterns, and for very few items it does even with eight. The price is speed: a full epoch costs 3.6 times as much as shuffling an array with NumPy. [Guarantees and limits](../reference/guarantees.md#randomness) has the details.
