@@ -43,7 +43,7 @@ From the inside out:
 | `tests` | A file for each subject |
 | `tests/properties` | What is true for any input, tested with made-up examples |
 | `tests/usage` | The examples that this site shows |
-| `benchmarks` | The scripts behind [the benchmarks](../reference/benchmarks.md), and their results |
+| `benchmarks` | The scripts behind [the benchmarks](../reference/benchmarks.md), and `results.json` with what they measured |
 
 The Python files are in `src/trailmix`. [How it works](../guides/how-it-works.md) explains the cipher, and [Steps, ranks and resuming](steps-and-ranks.md) the arithmetic.
 
@@ -56,7 +56,7 @@ Someone who trained a model a year ago must still get the right answers. So the 
 - Name a test after what the package should do, so that a failure explains itself.
 - Every example in the documentation comes from `tests/usage`. Put new code there, between `# --8<-- [start:name]` and `# --8<-- [end:name]`, and include it in the page. The same goes for error messages, which are files in `tests/usage/output`.
 - The class reference comes from the docstrings. To change a text there, change the docstring.
-- Measurements are only in `benchmarks/README.md`. If you measure again, look for the pages that repeat a number.
+- Measurements are only in `benchmarks/results.json`. `just benchmark speed` measures one part again and writes it there, and the pages take their numbers from that file. Read them afterwards, to see if their conclusions still hold. A test compares the copies in the README.
 - Tests also fail when a public name isn't in the reference, a page isn't in the navigation, no page shows an example, or a link between pages is broken.
 
 To add a page, put it in `start`, `guides`, `reference` or `contributing`, and add it to `nav` in `zensical.toml` and to the `index.md` of its folder.

@@ -1,6 +1,6 @@
 """Measure the memory and start-up time of PyTorch samplers.
 
-Run with ``uv run --group integrations python benchmarks/memory.py``. Linux only.
+Run with ``just benchmark memory``. Linux only.
 
 Every sampler gets a new process. The number is the peak of the physical memory of the
 process while the sampler gives its first 1,000 batches of 32, minus the memory in use
@@ -14,7 +14,9 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-SIZES = (1_000_000, 10_000_000, 100_000_000)
+from benchmarks.results import MOST_ITEMS, save
+
+SIZES = (1_000_000, 10_000_000, MOST_ITEMS)
 NAMES = ("RandomSampler", "DistributedSampler, 8 ranks", "LineageBatchSampler")
 
 
@@ -60,16 +62,16 @@ def measure(name: str, n: int) -> tuple[int, float]:
 
 
 def main() -> None:
-    """Print the table."""
-    print("| Items | Sampler | Extra memory | Time to first batch |")
-    print("|---|---|---|---|")
+    """Measure every sampler, each in a new process."""
+    rows = []
     for n in SIZES:
         for name in NAMES:
             with multiprocessing.get_context("spawn").Pool(1) as pool:
                 memory, first = pool.apply(measure, (name, n))
-            print(
-                f"| {n:,} | {name} | {memory / 1e6:,.1f} MB | {first * 1e3:,.1f} ms |"
+            rows.append(
+                {"n": n, "sampler": name, "bytes": memory, "first_batch": first}
             )
+    save("memory", ("numpy", "torch"), rows=rows)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Measure how long training waits for data, with and without look-ahead.
 
-Run with ``uv run python benchmarks/look_ahead.py``.
+Run with ``just benchmark look_ahead``.
 
 The storage and the training are simulated: reading an item is a pause, and so is
 training on a batch. Both ways read the items of a batch at the same time, with the same
@@ -12,6 +12,7 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import NamedTuple
 
+from benchmarks.results import save
 from trailmix import TrainingRun
 
 STEPS = 30
@@ -61,15 +62,20 @@ def waiting_time(storage: Storage, steps_ahead: int) -> float:
 
 
 def main() -> None:
-    """Print the table."""
-    print("| Storage | One item | Connections | Without look-ahead | With look-ahead |")
-    print("|---|---|---|---|---|")
+    """Measure both ways with every storage."""
+    rows = []
     for storage in STORAGES:
         without, ahead = (waiting_time(storage, steps) for steps in (0, STEPS_AHEAD))
-        print(
-            f"| {storage.name} | {storage.delay * 1e3:g} ms | {storage.connections} "
-            f"| {without * 1e3:.1f} ms | {ahead * 1e3:.1f} ms |"
+        rows.append(
+            {
+                "storage": storage.name,
+                "delay": storage.delay,
+                "connections": storage.connections,
+                "without": without,
+                "ahead": ahead,
+            }
         )
+    save("look_ahead", (), rows=rows)
 
 
 if __name__ == "__main__":

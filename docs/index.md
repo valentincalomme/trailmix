@@ -1,4 +1,5 @@
 ---
+render_macros: true
 title: trailmix
 hide:
   - navigation
@@ -56,7 +57,7 @@ And so can any item:
 
     ---
 
-    For 100 million items, PyTorch's `RandomSampler` used 4.8 GB in our benchmark, and the sampler of this package about 1 MB.
+    For 100 million items, PyTorch's `RandomSampler` used {{ "{:.1f}".format(benchmarks.stored.bytes / 1e9) }} GB in our benchmark, and the sampler of this package about 1 MB.
 
     [See the benchmarks](reference/benchmarks.md#memory)
 

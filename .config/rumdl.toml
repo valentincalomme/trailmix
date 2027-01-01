@@ -7,14 +7,17 @@ disable = [
     # Pages get headings from docstrings and included files, which rumdl doesn't see
     "link-fragments",
 ]
+exclude = [
+    # It holds loops, which look like broken tables
+    "docs/reference/benchmarks.md",
+]
 
 [per-file-ignores]
 # Towncrier writes it, with two blank lines between versions
 "CHANGELOG.md" = ["no-multiple-blanks"]
 # An entry is one sentence without a heading
 "changes/*.md" = ["first-line-heading"]
-# These only include the real one
-"docs/reference/benchmarks.md" = ["first-line-heading"]
+# It only includes the real one
 "docs/reference/changelog.md" = ["first-line-heading"]
 
 [no-inline-html]

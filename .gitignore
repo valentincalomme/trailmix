@@ -41,6 +41,7 @@
 !/benchmarks/
 !/benchmarks/*.md
 !/benchmarks/*.py
+!/benchmarks/results.json
 
 # Documentation
 !/docs/

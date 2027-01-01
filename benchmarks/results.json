@@ -1,0 +1,262 @@
+{
+ "memory": {
+  "measured": "2026-12-25",
+  "environment": "Python 3.13.18, NumPy 2.5.5 and PyTorch 2.16.0 on 4 cores of an Intel Xeon at 2.60 GHz",
+  "rows": [
+   {
+    "n": 1000000,
+    "sampler": "RandomSampler",
+    "bytes": 48700000,
+    "first_batch": 0.0338
+   },
+   {
+    "n": 1000000,
+    "sampler": "DistributedSampler, 8 ranks",
+    "bytes": 47900000,
+    "first_batch": 0.0379
+   },
+   {
+    "n": 1000000,
+    "sampler": "LineageBatchSampler",
+    "bytes": 500000,
+    "first_batch": 0.0015
+   },
+   {
+    "n": 10000000,
+    "sampler": "RandomSampler",
+    "bytes": 481800000,
+    "first_batch": 0.4203
+   },
+   {
+    "n": 10000000,
+    "sampler": "DistributedSampler, 8 ranks",
+    "bytes": 481200000,
+    "first_batch": 0.506
+   },
+   {
+    "n": 10000000,
+    "sampler": "LineageBatchSampler",
+    "bytes": 600000,
+    "first_batch": 0.0022
+   },
+   {
+    "n": 100000000,
+    "sampler": "RandomSampler",
+    "bytes": 4813400000,
+    "first_batch": 4.8452
+   },
+   {
+    "n": 100000000,
+    "sampler": "DistributedSampler, 8 ranks",
+    "bytes": 4812600000,
+    "first_batch": 5.6132
+   },
+   {
+    "n": 100000000,
+    "sampler": "LineageBatchSampler",
+    "bytes": 500000,
+    "first_batch": 0.0017
+   }
+  ]
+ },
+ "speed": {
+  "measured": "2026-12-25",
+  "environment": "Python 3.13.18 and NumPy 2.5.5 on 4 cores of an Intel Xeon at 2.60 GHz",
+  "lookups": [
+   {
+    "n": 1000,
+    "seconds": [
+     1.89e-07,
+     2.83e-07,
+     4e-08,
+     6e-09,
+     4e-09
+    ]
+   },
+   {
+    "n": 1048576,
+    "seconds": [
+     3.373e-06,
+     2.868e-06,
+     4e-07,
+     4.9e-08,
+     3.4e-08
+    ]
+   },
+   {
+    "n": 1048577,
+    "seconds": [
+     6.818e-06,
+     6.838e-06,
+     2.038e-06,
+     2.78e-07,
+     1.23e-07
+    ]
+   },
+   {
+    "n": 1000000000,
+    "seconds": [
+     3.627e-06,
+     3.077e-06,
+     5.31e-07,
+     1.02e-07,
+     5.1e-08
+    ]
+   }
+  ],
+  "operations": {
+   "`run.batch`, 256 items": 0.001317,
+   "`run.schedule`, 100 batches of 256": 0.003379,
+   "`run.locate`, 8 ranks of 256": 0.0113,
+   "`run.when`": 5e-06,
+   "`run.uses`, over 100 epochs": 0.001452,
+   "First lookup in a new epoch, 1,024 items": 0.000339,
+   "A full epoch with `schedule`": 1.047055,
+   "NumPy: shuffle a stored array": 0.292768
+  }
+ },
+ "look_ahead": {
+  "measured": "2027-01-01",
+  "environment": "a container with similar hardware",
+  "rows": [
+   {
+    "storage": "Remote",
+    "delay": 0.05,
+    "connections": 32,
+    "without": 0.0599,
+    "ahead": 0.0023
+   },
+   {
+    "storage": "Remote, slower than training",
+    "delay": 0.1,
+    "connections": 64,
+    "without": 0.1027,
+    "ahead": 0.004
+   },
+   {
+    "storage": "Fast local disk",
+    "delay": 0.0001,
+    "connections": 32,
+    "without": 0.003,
+    "ahead": 0.001
+   },
+   {
+    "storage": "Remote, too few connections",
+    "delay": 0.05,
+    "connections": 8,
+    "without": 0.2024,
+    "ahead": 0.1526
+   }
+  ]
+ },
+ "quality": {
+  "measured": "2026-12-25",
+  "environment": "Python 3.13.18, NumPy 2.5.5 and Grain 0.2.19 on 4 cores of an Intel Xeon at 2.60 GHz",
+  "rows": [
+   {
+    "n": 16,
+    "orders": 200000,
+    "deviations": {
+     "Random orders": 4,
+     "Feistel, 4 rounds": 24381,
+     "Feistel, 6 rounds": 1518,
+     "Feistel, 8 rounds": 89,
+     "trailmix": 1
+    }
+   },
+   {
+    "n": 64,
+    "orders": 200000,
+    "deviations": {
+     "Random orders": 2,
+     "Feistel, 4 rounds": 37081,
+     "Feistel, 6 rounds": 579,
+     "Feistel, 8 rounds": 10,
+     "trailmix": 2
+    }
+   },
+   {
+    "n": 128,
+    "orders": 156250,
+    "deviations": {
+     "Random orders": 2,
+     "Feistel, 4 rounds": 93797,
+     "Feistel, 6 rounds": 1431,
+     "Feistel, 8 rounds": 26,
+     "trailmix": 2
+    }
+   },
+   {
+    "n": 200,
+    "orders": 100000,
+    "deviations": {
+     "Random orders": 1,
+     "Feistel, 4 rounds": 2988,
+     "Feistel, 6 rounds": 13,
+     "Feistel, 8 rounds": 2,
+     "trailmix": 2
+    }
+   },
+   {
+    "n": 512,
+    "orders": 39062,
+    "deviations": {
+     "Random orders": 1,
+     "Feistel, 4 rounds": 24611,
+     "Feistel, 6 rounds": 95,
+     "Feistel, 8 rounds": 3,
+     "trailmix": 2,
+     "Grain": 3
+    }
+   },
+   {
+    "n": 1024,
+    "orders": 19531,
+    "deviations": {
+     "Random orders": 1,
+     "Feistel, 4 rounds": 4378,
+     "Feistel, 6 rounds": 4,
+     "Feistel, 8 rounds": 1,
+     "trailmix": 2,
+     "Grain": 4
+    }
+   },
+   {
+    "n": 1025,
+    "orders": 19512,
+    "deviations": {
+     "Random orders": 2,
+     "Feistel, 4 rounds": 1116,
+     "Feistel, 6 rounds": 2,
+     "Feistel, 8 rounds": 2,
+     "trailmix": 2,
+     "Grain": 3
+    }
+   },
+   {
+    "n": 2048,
+    "orders": 9765,
+    "deviations": {
+     "Random orders": 2,
+     "Feistel, 4 rounds": 6552,
+     "Feistel, 6 rounds": 6,
+     "Feistel, 8 rounds": 3,
+     "trailmix": 3,
+     "Grain": 2
+    }
+   },
+   {
+    "n": 4096,
+    "orders": 4882,
+    "deviations": {
+     "Random orders": 2,
+     "Feistel, 4 rounds": 1122,
+     "Feistel, 6 rounds": 2,
+     "Feistel, 8 rounds": 2,
+     "trailmix": 2,
+     "Grain": 2
+    }
+   }
+  ]
+ }
+}

@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Design decisions
 
 These are the choices that shape trailmix, with their reasons and their price. If you disagree with one, open an issue and say what has changed since. Each has a status:
@@ -35,7 +39,7 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 ### Eight rounds, and a stored list up to 1,024 items
 
-*Working choice.* With fewer rounds the order shows patterns, and for very few items it does even with eight. The price is speed: a full epoch costs 3.6 times as much as shuffling an array with NumPy. [Guarantees and limits](../reference/guarantees.md#randomness) has the details.
+*Working choice.* With fewer rounds the order shows patterns, and for very few items it does even with eight. The price is speed: a full epoch costs {{ "{:.1f}".format(benchmarks.epoch_ratio) }} times as much as shuffling an array with NumPy. [Guarantees and limits](../reference/guarantees.md#randomness) has the details.
 
 ### The exact bit width
 
