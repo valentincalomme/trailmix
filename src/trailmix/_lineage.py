@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from itertools import groupby
 from operator import index, itemgetter
 from typing import TYPE_CHECKING, Any, NamedTuple
@@ -11,7 +11,7 @@ from trailmix._batches import BatchStream
 from trailmix._core import DEFAULT_ROUNDS
 from trailmix._epochs import PermutationStream
 from trailmix._layout import BatchLayout, Remainder
-from trailmix._state import check_state
+from trailmix._state import check_segments, check_state
 from trailmix._version import ALGO_VERSION
 
 if TYPE_CHECKING:
@@ -219,6 +219,8 @@ class TrainingRun:
 
         Raises `IndexError` if ``step`` is negative.
         """
+        # A NumPy integer would end up in the result, which JSON can't hold then
+        step = index(step)
         ranks = range(self._segment_at(step).layout.world_size)
         batches = tuple(self.batch(step, rank) for rank in ranks)
         return StepItems(step, self.epoch_of(step), batches)
@@ -231,6 +233,7 @@ class TrainingRun:
 
         Raises `ValueError` if ``item`` is not in ``[0, n)`` or ``epoch`` is negative.
         """
+        epoch = index(epoch)  # For the same reason as in `locate`
         n = self._permutations.n
         position = self._permutations.position_of(epoch, item)
         uses = []
@@ -339,6 +342,7 @@ class TrainingRun:
         Raises `ValueError` if the state has another algorithm version or is invalid.
         """
         check_state(state, _STATE_KEYS)
+        check_segments(state["segments"], [field.name for field in fields(BatchLayout)])
         starts = [segment["start_step"] for segment in state["segments"]]
         if (
             not starts

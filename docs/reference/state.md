@@ -21,4 +21,4 @@ The state does not contain a rank, the number of loader workers, or anything abo
 
 `IndexStream.state_dict` has no `segments`, and its `step` counts single items.
 
-A state with missing or unknown keys is refused.
+A state with missing or unknown keys is refused, and so is one with a value of another type. This also goes for the keys and values of each segment.

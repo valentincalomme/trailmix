@@ -3,6 +3,7 @@
 `tests/properties/test_lineage.py` compares these lookups with a log, for any layout.
 """
 
+import json
 from collections import Counter
 from itertools import islice
 from typing import Any
@@ -113,6 +114,18 @@ class TestOrder:
         for rank in range(2):
             batches = list(islice(run.stream(rank), 12))
             assert batches == [run.locate(step).batches[rank] for step in range(12)]
+
+
+def test_a_result_can_be_saved_when_the_step_came_from_an_array() -> None:
+    """Steps often come from NumPy, and JSON refuses its integers."""
+    np = pytest.importorskip("numpy")
+    run = TrainingRun(10, seed=1, batch_size=2)
+    # Accepted at runtime, but the type of a step is int
+    numbers: Any = np.arange(8)
+    for step in numbers:
+        assert json.dumps(run.locate(step)) == json.dumps(run.locate(int(step)))
+    for epoch in numbers[:2]:
+        assert json.dumps(run.when(3, epoch)) == json.dumps(run.when(3, int(epoch)))
 
 
 def test_far_away_steps_of_large_datasets_are_found_at_once() -> None:
