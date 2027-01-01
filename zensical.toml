@@ -82,6 +82,7 @@ icon = "fontawesome/brands/python"
 link = "https://pypi.org/project/trailmix/"
 
 [project.theme]
+custom_dir = ".config/theme"
 language = "en"
 features = [
     "content.action.edit",
