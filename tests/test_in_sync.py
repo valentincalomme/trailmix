@@ -75,3 +75,10 @@ def test_the_changelog_names_the_version_of_the_order() -> None:
     """People look there when trailmix refuses a saved state."""
     rows = re.findall(r"^\| \d.* \| (\d+) \|$", read("CHANGELOG.md"), re.MULTILINE)
     assert int(rows[-1]) == ALGO_VERSION, "add a row to the table in CHANGELOG.md"
+
+
+@pytest.mark.parametrize("page", ["README.md", "docs/start/index.md"])
+def test_the_pages_say_whether_the_package_is_on_pypi(page: str) -> None:
+    """The release that adds the first version to the changelog removes the note."""
+    released = re.search(r"^## \d", read("CHANGELOG.md"), re.MULTILINE) is not None
+    assert ("git+https://" in read(page)) is not released, f"the note in {page}"

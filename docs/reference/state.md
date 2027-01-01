@@ -21,4 +21,4 @@ The state does not contain a rank, the number of loader workers, or anything abo
 
 `ItemStream.state_dict` has no `segments`, and has `items_done` instead of `step`: the number of items given, over all epochs.
 
-A state with missing or unknown keys is refused.
+A state with missing or unknown keys is refused, and so is one with a value of another type. This also goes for the keys and values of each segment.

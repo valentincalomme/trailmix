@@ -161,6 +161,50 @@ class TestRefused:
         with pytest.raises(ValueError, match="the segments must start at step 0"):
             TrainingRun.from_state_dict(state)
 
+    @pytest.mark.parametrize(
+        ("damage", "message"),
+        [
+            pytest.param({"remainder": None}, "must have the keys", id="no policy"),
+            pytest.param({"drop_last": None}, "must have the keys", id="no drop_last"),
+            pytest.param({"batch_size": None}, "must have the keys", id="no size"),
+            pytest.param({"start_step": None}, "must have the keys", id="no start"),
+            pytest.param({"color": 1}, "must have the keys", id="unknown key"),
+            pytest.param({"batch_size": 4.0}, "integer as batch_size", id="not whole"),
+            pytest.param({"world_size": True}, "integer as world_size", id="a bool"),
+            pytest.param({"start_step": "0"}, "integer as start_step", id="text"),
+            pytest.param({"drop_last": "no"}, "true or false", id="text for a bool"),
+            pytest.param({"remainder": "wrap"}, "remainder must be", id="other policy"),
+        ],
+    )
+    def test_with_a_damaged_segment(self, damage: dict[str, Any], message: str) -> None:
+        """A default in its place could make lineage wrong. None removes the key."""
+        state = make_run().state_dict(step=10)
+        segment = state["segments"][0] | damage
+        state["segments"] = [{k: v for k, v in segment.items() if v is not None}]
+        with pytest.raises(ValueError, match=message):
+            TrainingRun.from_state_dict(state)
+
+    @pytest.mark.parametrize("segments", [None, 3, [None], "ab"])
+    def test_without_a_list_of_segments(self, segments: Any) -> None:
+        state = make_run().state_dict(step=10) | {"segments": segments}
+        with pytest.raises(ValueError, match="of the state must be a"):
+            TrainingRun.from_state_dict(state)
+
+    @pytest.mark.parametrize("name", ["n", "seed", "rounds", "step"])
+    @pytest.mark.parametrize("value", [8.0, 3.5, "8", None, True])
+    def test_with_anything_but_an_integer(
+        self,
+        saved: tuple[ItemStream | TrainingRun, dict[str, Any]],
+        name: str,
+        value: Any,
+    ) -> None:
+        """8.0 is equal to 8, so a comparison alone would let it through."""
+        target, state = saved
+        if name == "step" and isinstance(target, ItemStream):
+            name = "items_done"
+        with pytest.raises(ValueError, match=f"must have an integer as {name}"):
+            target.load_state_dict({**state, name: value})
+
     def test_without_changing_the_stream(self) -> None:
         """Someone can catch the error, and go on where they were."""
         stream = EpochPermutations(100, 7).stream(start_item=3)

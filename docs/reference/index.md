@@ -16,4 +16,4 @@ Everything is imported from `trailmix`, except the PyTorch sampler.
 | [`ALGO_VERSION`](permutations.md#trailmix.ALGO_VERSION) | Version of the order |
 | [`trailmix.torch.LineageBatchSampler`](torch.md#trailmix.torch.LineageBatchSampler) | The batches of a run for a PyTorch `DataLoader` |
 
-See also [Saved state](state.md) for the format of a state, and [Guarantees and limits](guarantees.md) for what is promised.
+See also [Saved state](state.md) for the format of a state, and [Guarantees and limits](guarantees.md) for what is promised. The [changelog](changelog.md) says what changed in each version.
