@@ -1,0 +1,137 @@
+name: release
+# Merging a pull request made with `just release` publishes that version to PyPI, and makes
+# the tag and the GitHub release. Any other merge publishes nothing. PyPI trusts this
+# workflow, with the environment "pypi", so no token is stored anywhere.
+#
+# Actions are pinned to a commit, not to a version tag such as v7. The owner of an action
+# can move a tag to other code at any time, and so can someone who takes over their account.
+# That code would then run here, where it can publish to PyPI. A commit never changes.
+# The comment behind it says which version it is, and Dependabot updates both.
+on:
+  push:
+    branches: [main]
+    # Only a release changes this file, or a correction in the text of an older one
+    paths: [CHANGELOG.md]
+
+  # To try again, when a release failed and the fix is on main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: look for a new version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      release: ${{ steps.version.outputs.release }}
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Check whether this version has to be released
+        id: version
+        run: |
+          version="$(uv version --short)"
+          release=false
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::notice::Only main can be released, not $GITHUB_REF_NAME."
+          elif ! just notes "$version" > /dev/null; then
+            echo "::notice::The changelog says nothing about $version, so it isn't released."
+          elif git ls-remote --exit-code origin "refs/tags/v$version"; then
+            echo "::notice::$version is already released."
+          else
+            release=true
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # Nothing from an earlier run may end up in what is published
+          cache: false
+
+      - name: Build the package
+        run: just build
+
+      - name: Take the release notes from the changelog
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: just notes "$VERSION" > notes.md
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          if-no-files-found: error
+
+  # The same checks as for every pull request
+  ci:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/ci.yml
+
+  # Every test on every system and version of Python
+  full-tests:
+    needs: version
+    if: needs.version.outputs.release == 'true'
+    uses: ./.github/workflows/full-tests.yml
+
+  pypi:
+    name: publish to PyPI
+    needs: [build, ci, full-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/project/trailmix/
+    permissions:
+      id-token: write # PyPI uses it to check that this workflow is the one it trusts
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+
+      # Also publishes attestations, which prove that the files were built here
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  github-release:
+    name: make the tag and the GitHub release
+    needs: [version, build, pypi]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to make the tag and the release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+
+      - name: Make the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ contains(needs.version.outputs.version, 'rc') }}
+        # This comes last, because a tag of a release can't be used again, not even after
+        # deleting it. When something fails before this, the version number is still free.
+        run: |
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md --prerelease="$PRERELEASE"
