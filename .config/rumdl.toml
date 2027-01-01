@@ -13,8 +13,9 @@ disable = [
 "CHANGELOG.md" = ["no-multiple-blanks"]
 # An entry is one sentence without a heading
 "changes/*.md" = ["first-line-heading"]
-# It only includes the real one
+# These only include the real one
 "docs/reference/benchmarks.md" = ["first-line-heading"]
+"docs/reference/changelog.md" = ["first-line-heading"]
 
 [no-inline-html]
 allowed-elements = [

@@ -50,7 +50,7 @@ repos:
         language: system
         stages: [commit-msg]
 
-      # The format of the changelog entries, which changes/README.md explains
+      # The format of the changelog entries, which docs/contributing/pull-requests.md explains
       - id: entry-name
         name: changelog entries have a name such as 12.added.md
         entry: Name it after the pull request and the kind of change, such as 12.added.md

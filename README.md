@@ -6,6 +6,7 @@
 [![Downloads per month](https://img.shields.io/pypi/dm/trailmix)](https://pypistats.org/packages/trailmix)
 [![Used by](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fpackages.ecosyste.ms%2Fapi%2Fv1%2Fregistries%2Fpypi.org%2Fpackages%2Ftrailmix&query=%24.dependent_repos_count&suffix=%20repositories&label=used%20by&color=blue)](https://github.com/valentincalomme/trailmix/network/dependents)
 [![License: MIT](https://img.shields.io/github/license/valentincalomme/trailmix)](https://github.com/valentincalomme/trailmix/blob/main/LICENSE)
+[![Slimify](https://img.shields.io/endpoint?url=https%3A%2F%2Fvalentincalomme.github.io%2Ftrailmix%2Fbadge.json)](https://github.com/valentincalomme/slimify)
 
 [![CI](https://github.com/valentincalomme/trailmix/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/valentincalomme/trailmix/actions/workflows/ci.yml)
 [![Test coverage](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Ftrailmix%2Fmain%2F.config%2Fcoverage.toml&query=%24.report.fail_under&suffix=%25&label=coverage&color=brightgreen)](https://github.com/valentincalomme/trailmix/blob/main/.config/coverage.toml)
@@ -21,6 +22,8 @@ The loss jumps at step 48,213. Which records were in that batch? Someone asks fo
 The technique is not new. It is a Feistel network with cycle-walking, which already ships in [TensorFlow](https://www.tensorflow.org/api_docs/python/tf/random/experimental/index_shuffle), in Google's [Grain](https://github.com/google/grain), in [dchest/perm](https://github.com/dchest/perm) for Go, and in the Python packages [pygfc](https://github.com/maxmouchet/gfc), [feistpy](https://github.com/jnordberg/feistpy) and [GuideLoom](https://github.com/guidelabs/guideloom). This package adds the lineage. [Related work](https://valentincalomme.github.io/trailmix/guides/related-work/) compares them.
 
 ## Install
+
+Version 0.1.0 is not on PyPI yet. Until then, use `uv add git+https://github.com/valentincalomme/trailmix`.
 
 You need Python 3.11 or later. There are no required dependencies.
 

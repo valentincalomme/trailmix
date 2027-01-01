@@ -1,20 +1,25 @@
-name: Docs
-# Publishes the documentation to GitHub Pages. ci.yml checks that it can be built.
+name: deploy-docs
+# Publishes the documentation to GitHub Pages
 on:
-  # The site goes public only when somebody starts this workflow by hand on main
+  # Only by hand, from the Actions tab, until the site is online. After that, every push to
+  # main should publish it.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Let a running deployment finish
+# Let a running deployment finish, and skip the ones in between
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  # A dead link fails this workflow, so that GitHub sends an email, but the documentation is
+  # still published. Otherwise, another site that is down for a moment would hold back a fix.
+  links:
+    uses: ./.github/workflows/links.yml
+
   build:
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
