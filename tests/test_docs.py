@@ -72,7 +72,6 @@ def test_every_include_is_spelled_right() -> None:
 
 
 def test_every_page_is_in_the_navigation() -> None:
-    # Python 3.10 has no TOML parser, so this looks at the text.
     navigation = (ROOT / "zensical.toml").read_text("utf-8")
     listed = re.findall(r'"([\w/-]+\.md)"', navigation)
     assert sorted(listed) == sorted(p.relative_to(DOCS).as_posix() for p in PAGES)
@@ -92,7 +91,7 @@ def test_every_link_between_pages_works() -> None:
 
 def test_every_command_in_the_docs_is_in_the_justfile() -> None:
     recipes = re.findall(
-        r"^([\w-]+)[^\n]*:(?!=)", (ROOT / "justfile").read_text(), re.M
+        r"^([\w-]+)[^\n]*:(?!=)", (ROOT / "justfile").read_text("utf-8"), re.MULTILINE
     )
     pages = [*PAGES.values(), (ROOT / "CONTRIBUTING.md").read_text("utf-8")]
     used = {

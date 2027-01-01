@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
-from typing import Any
+from collections.abc import Callable, Iterator, Mapping
+from typing import TYPE_CHECKING, Any
 
 from torch.utils.data import Sampler
 
-from trailmix.lineage import TrainingRun
+if TYPE_CHECKING:
+    from trailmix._lineage import TrainingRun
 
 __all__ = ["LineageBatchSampler"]
 
@@ -43,20 +44,18 @@ class LineageBatchSampler(Sampler[list[int]]):
     ) -> None:
         """Start at ``start_step``, for a rank of the current layout.
 
+        Raises `ValueError` if the rank is missing, or if it or the start does not fit
+        the current layout.
+
         Args:
             run: Describes the dataset size, the seed and the layout.
             rank: The rank of this process. Required if the run has several.
             start_step: Number of steps already finished.
-
-        Raises:
-            ValueError: If the rank is missing, or if it or the start does not fit
-                the current layout.
         """
         if rank is None:
             if run.layout.world_size > 1:
-                raise ValueError(
-                    f"rank is required: the run has {run.layout.world_size} ranks"
-                )
+                msg = f"rank is required: the run has {run.layout.world_size} ranks"
+                raise ValueError(msg)
             rank = 0
         # Holds the step at which the next pass starts.
         self._stream = run.stream(rank, start_step)
@@ -88,10 +87,19 @@ class LineageBatchSampler(Sampler[list[int]]):
     def __iter__(self) -> _Pass:
         """Iterate over the rest of the epoch.
 
-        Raises:
-            RuntimeError: On the first batch, if the previous pass stopped early.
+        Raises `RuntimeError` on the first batch, if the previous pass stopped early.
         """
-        return _Pass(self)
+        return _Pass(self, self._begin_pass)
+
+    def _begin_pass(self) -> None:
+        if self._in_pass:
+            msg = (
+                "the previous pass stopped before the end of the epoch, so it is "
+                "unknown how many of its batches were used: call "
+                "start_from(step) with the number of steps finished"
+            )
+            raise RuntimeError(msg)
+        self._in_pass = True
 
     def start_from(self, step: int) -> None:
         """Start the next pass at ``step``, the number of steps finished.
@@ -99,8 +107,7 @@ class LineageBatchSampler(Sampler[list[int]]):
         Call this after leaving a pass early, for example with ``break``. The
         sampler cannot know how many of the batches it gave were trained on.
 
-        Raises:
-            ValueError: If ``step`` is before the current layout.
+        Raises `ValueError` if ``step`` is before the current layout.
         """
         self._stream = self.run.stream(self.rank, step)
         self._in_pass = False
@@ -111,8 +118,7 @@ class LineageBatchSampler(Sampler[list[int]]):
         The batch size, number of ranks and policies of this sampler apply from the
         saved step on. Earlier steps keep the ones they were trained with.
 
-        Raises:
-            ValueError: If the state belongs to another order or is invalid.
+        Raises `ValueError` if the state belongs to another order or is invalid.
         """
         self._stream.load_state_dict(state)
         self._in_pass = False
@@ -125,8 +131,9 @@ class _Pass(Iterator[list[int]]):
     asks for, and later picks the state that belongs to the batches it delivered.
     """
 
-    def __init__(self, sampler: LineageBatchSampler) -> None:
+    def __init__(self, sampler: LineageBatchSampler, begin: Callable[[], None]) -> None:
         self._sampler = sampler
+        self._begin = begin
         self._restart()
 
     def _restart(self) -> None:
@@ -147,16 +154,10 @@ class _Pass(Iterator[list[int]]):
     def _generate(self) -> Iterator[list[int]]:
         # Runs from the first batch on. Loaders create passes that they never use.
         sampler = self._sampler
-        if sampler._in_pass:
-            raise RuntimeError(
-                "the previous pass stopped before the end of the epoch, so it is "
-                "unknown how many of its batches were used: call "
-                "start_from(step) with the number of steps finished"
-            )
+        self._begin()
         run, rank, step = sampler.run, sampler.rank, sampler.step
         end = run.end_of_epoch(step)
         block = max(1, _ITEMS_AHEAD // run.layout.batch_size)
-        sampler._in_pass = True
         while step < end:
             for batch in run.schedule(step, min(block, end - step), rank):
                 step += 1

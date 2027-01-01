@@ -1,9 +1,15 @@
 """A Feistel network over ``[0, 2**width)`` for even and odd widths."""
 
-from collections.abc import Sequence
-from typing import Any
+from __future__ import annotations
 
-from trailmix.rounds import mix
+from typing import TYPE_CHECKING
+
+from trailmix._rounds import mix
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from trailmix._rounds import Blocks
 
 
 class FeistelNetwork:
@@ -27,7 +33,7 @@ class FeistelNetwork:
         self._left_mask = (1 << (width - self._right_bits)) - 1
         self._key_pairs = tuple(zip(keys[::2], keys[1::2], strict=True))
 
-    def forward(self, block: Any) -> Any:
+    def forward(self, block: Blocks) -> Blocks:
         """Encrypt one block, or an array of blocks."""
         left, right = block >> self._right_bits, block & self._right_mask
         for left_key, right_key in self._key_pairs:
@@ -35,7 +41,7 @@ class FeistelNetwork:
             right ^= mix(left, right_key) & self._right_mask
         return left << self._right_bits | right
 
-    def backward(self, block: Any) -> Any:
+    def backward(self, block: Blocks) -> Blocks:
         """Decrypt: the same steps as `forward`, in reverse."""
         left, right = block >> self._right_bits, block & self._right_mask
         for left_key, right_key in reversed(self._key_pairs):

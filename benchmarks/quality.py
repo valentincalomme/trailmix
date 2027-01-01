@@ -24,12 +24,15 @@ from typing import Any
 import numpy as np
 
 from trailmix import SeekablePermutation
-from trailmix.feistel import FeistelNetwork
-from trailmix.rounds import random_words
+from trailmix._feistel import FeistelNetwork
+from trailmix._rounds import random_words
 
 Orders = np.ndarray[Any, Any]
 
 SIZES = [16, 64, 128, 200, 512, 1024, 1025, 2048, 4096]
+GRAIN_FROM = 512
+"""Grain takes minutes for one cell with fewer items."""
+
 SEEDS_PER_ROUND = 20_000
 ITEMS = 20_000_000
 
@@ -133,13 +136,16 @@ def seeds_for(name: str, n: int) -> int:
 
 
 def main() -> None:
+    """Print the table."""
     names = list(METHODS)
     try:
         grain(4, range(1))
         names.append("Grain")
     except ImportError:
         pass
-    cells = [(name, n) for n in SIZES for name in names if name != "Grain" or n >= 512]
+    cells = [
+        (name, n) for n in SIZES for name in names if name != "Grain" or n >= GRAIN_FROM
+    ]
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         results = dict(
             zip(cells, pool.map(measure, *zip(*cells, strict=True)), strict=True)

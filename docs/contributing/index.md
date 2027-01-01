@@ -34,12 +34,13 @@ From the inside out:
 
 | Place | What is there |
 | --- | --- |
-| `rounds.py`, `feistel.py`, `table.py` | The keys, the cipher, and the shuffled list for small datasets |
-| `core.py` | `SeekablePermutation`, one order with lookup in both directions |
-| `epochs.py`, `stream.py` | An order for each epoch, and the endless stream of items |
-| `layout.py`, `lineage.py`, `batches.py` | Steps and ranks, `TrainingRun`, and the stream of batches |
-| `arrays.py`, `torch.py` | What needs NumPy or PyTorch. Nothing else imports them at the start |
+| `_rounds.py`, `_feistel.py`, `_table.py` | The keys, the cipher, and the shuffled list for small datasets |
+| `_core.py` | `SeekablePermutation`, one order with lookup in both directions |
+| `_epochs.py`, `_stream.py` | An order for each epoch, and the endless stream of items |
+| `_layout.py`, `_lineage.py`, `_batches.py` | Steps and ranks, `TrainingRun`, and the stream of batches |
+| `_arrays.py`, `torch.py` | What needs NumPy or PyTorch. Nothing else imports them at the start |
 | `tests` | A file for each subject |
+| `tests/properties` | What is true for any input, tested with made-up examples |
 | `tests/usage` | The examples that this site shows |
 | `benchmarks` | The scripts behind [the benchmarks](../reference/benchmarks.md), and their results |
 
@@ -47,7 +48,7 @@ The Python files are in `src/trailmix`. [How it works](../guides/how-it-works.md
 
 ## Don't change the order by accident
 
-Someone who trained a model a year ago must still get the right answers. So the same parameters always have to give the same order. `tests/test_golden.py` compares it with fixed outputs. If that test fails, undo the change. If you change the order on purpose, `ALGO_VERSION` has to go up, so that old states are refused instead of misread.
+Someone who trained a model a year ago must still get the right answers. So the same parameters always have to give the same order. `TestStability` in `tests/test_orders.py` compares it with fixed outputs. If one of its tests fails, undo the change. If you change the order on purpose, `ALGO_VERSION` has to go up, so that old states are refused instead of misread.
 
 ## Write tests and documentation
 

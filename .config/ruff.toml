@@ -5,10 +5,26 @@ line-length = 88
 src = ["..", "../src"] # Otherwise, the folders with a .ruff.toml take trailmix for a dependency
 
 [lint]
-# ANN because ty does not report functions without annotations.
-select = ["E", "F", "I", "UP", "B", "D", "ANN", "RUF"]
-# Any is used on purpose where a value is an integer or an array.
-ignore = ["ANN401"]
+# Every rule is on, also the new ones after an upgrade of Ruff. If one is wrong about a line,
+# use a comment such as `# ruff: ignore[print]`. Turn it off here or in a .ruff.toml only if
+# it doesn't fit at all.
+select = ["ALL"]
+preview = true
+ignore = [
+    # The formatter already takes care of it
+    "missing-trailing-comma",
+
+    # Docstrings here say in a sentence what is returned or raised, if it isn't obvious
+    "missing-docstring-returns-section",
+    "missing-docstring-yields-section",
+    "undocumented-raised-exception",
+
+    # The LICENSE file is enough
+    "missing-copyright-notice",
+
+    # A limit on it leads to worse code, because a name for a step explains something
+    "too-many-locals",
+]
 
 [lint.pydocstyle]
 convention = "google"

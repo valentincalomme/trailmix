@@ -88,7 +88,7 @@ def test_a_state_of_another_dataset_is_refused() -> None:
     # --8<-- [start:other_dataset]
     grown = TrainingRun(n=1200, seed=42, batch_size=4)
 
-    with pytest.raises(ValueError) as error:
+    with pytest.raises(ValueError, match="the state has n=1000") as error:
         grown.stream().load_state_dict(state)
     # --8<-- [end:other_dataset]
     assert str(error.value) == (OUTPUT / "other_dataset.txt").read_text().strip()
@@ -98,7 +98,7 @@ def test_a_state_of_another_order_is_refused() -> None:
     state = TrainingRun(n=1000, seed=42, batch_size=4).state_dict(step=500)
     state["algo_version"] = 999
 
-    with pytest.raises(ValueError) as error:
+    with pytest.raises(ValueError, match="algo_version 999") as error:
         TrainingRun.from_state_dict(state)
     assert str(error.value) == (OUTPUT / "other_version.txt").read_text().strip()
 

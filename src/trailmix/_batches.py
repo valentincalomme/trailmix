@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from dataclasses import asdict
 from itertools import count
 from operator import index
 from typing import TYPE_CHECKING, Any
 
-from trailmix.state import check_same
+from trailmix._state import check_same
 
 if TYPE_CHECKING:
-    from trailmix.lineage import TrainingRun
+    from collections.abc import Iterator, Mapping
+
+    from trailmix._lineage import TrainingRun
 
 
 class BatchStream:
@@ -26,15 +28,15 @@ class BatchStream:
         """Start at ``start_step``, for a rank of the current layout."""
         rank, start_step = index(rank), index(start_step)
         if not 0 <= rank < run.layout.world_size:
-            raise ValueError(
-                f"rank must be in [0, {run.layout.world_size}), got {rank}"
-            )
+            msg = f"rank must be in [0, {run.layout.world_size}), got {rank}"
+            raise ValueError(msg)
         first_step = run.segments[-1].start_step
         if start_step < first_step:
-            raise ValueError(
+            msg = (
                 f"start_step must be at least {first_step}, where the current "
                 f"layout starts, got {start_step}"
             )
+            raise ValueError(msg)
         self._run = run
         self._rank = rank
         self._step = start_step
@@ -76,7 +78,8 @@ class BatchStream:
         """
         worker, num_workers = index(worker), index(num_workers)
         if not 0 <= worker < num_workers:
-            raise ValueError(f"worker must be in [0, {num_workers}), got {worker}")
+            msg = f"worker must be in [0, {num_workers}), got {worker}"
+            raise ValueError(msg)
         run, rank = self._run, self._rank
         steps = count(self._step + worker, num_workers)
         return (run.batch(step, rank) for step in steps)
@@ -95,8 +98,7 @@ class BatchStream:
         The batch size, number of ranks and policies of this stream apply from
         the saved step on. Earlier steps keep the ones they were trained with.
 
-        Raises:
-            ValueError: If the state belongs to another order or is invalid.
+        Raises `ValueError` if the state belongs to another order or is invalid.
         """
         saved = type(self._run).from_state_dict(state)
         permutations = self._run.permutations
@@ -108,6 +110,6 @@ class BatchStream:
                 "rounds": permutations.rounds,
             },
         )
-        self._run = saved._resume(state["step"], self._run.layout)
+        self._run = saved.resume(state["step"], **asdict(self._run.layout))
         self._step = state["step"]
         return self

@@ -39,15 +39,18 @@ class BatchLayout:
         for name in ("batch_size", "world_size"):
             value = index(getattr(self, name))
             if value < 1:
-                raise ValueError(f"{name} must be at least 1, got {value}")
+                msg = f"{name} must be at least 1, got {value}"
+                raise ValueError(msg)
             object.__setattr__(self, name, value)
         if self.remainder not in get_args(Remainder):
-            raise ValueError(
+            msg = (
                 f"remainder must be one of {get_args(Remainder)}, "
                 f"got {self.remainder!r}"
             )
+            raise ValueError(msg)
         if not isinstance(self.drop_last, bool):
-            raise TypeError(f"drop_last must be a bool, got {self.drop_last!r}")
+            msg = f"drop_last must be a bool, got {self.drop_last!r}"
+            raise TypeError(msg)
 
     @property
     def items_per_step(self) -> int:

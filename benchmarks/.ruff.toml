@@ -1,5 +1,16 @@
 # Added to the settings for all code
 extend = "../.config/ruff.toml"
 
+[lint]
+extend-ignore = [
+    # Scripts that print a table, and not a package
+    "implicit-namespace-package",
+    "print",
+
+    # They also measure what users don't see, such as the network without the rest
+    "import-private-name",
+]
+
 [lint.per-file-ignores]
-"*" = ["D103"] # Scripts, not an API
+"memory.py" = ["import-outside-top-level"] # Only the measured process loads PyTorch
+"quality.py" = ["import-outside-top-level"] # Grain is only installed by hand

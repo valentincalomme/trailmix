@@ -1,133 +1,148 @@
-"""The array lookups must agree with the single lookups, which other tests cover."""
+"""Lookups for many values at once agree with the single ones."""
 
 import sys
 from typing import Any
 
 import pytest
-from hypothesis import given
-from hypothesis import strategies as st
+
+pytest.importorskip("numpy")
+
+import numpy as np
 
 from trailmix import PermutationStream, SeekablePermutation, TrainingRun
-
-np = pytest.importorskip("numpy")
 
 SIZES = [1, 2, 3, 1000, 1024, 1025, 2**16 + 1, 2**33, 2**63, 2**63 + 1, 2**64]
 
 
-@pytest.mark.parametrize("n", SIZES)
-def test_arrays_agree_with_single_lookups(n: int) -> None:
-    permutation = SeekablePermutation(n, seed=5)
-    random = np.random.default_rng(0)
-    values = random.integers(0, n - 1, 300, dtype=np.uint64, endpoint=True)
-    items = permutation.at_batch(values)
-    assert items.tolist() == [permutation.at(int(value)) for value in values]
-    assert permutation.index_of_batch(items).tolist() == values.tolist()
+class TestItems:
+    """One array of positions gives one array of items."""
+
+    @pytest.mark.parametrize("n", SIZES)
+    def test_are_the_same_as_from_single_lookups(self, n: int) -> None:
+        """A difference would make lineage wrong for everyone who has NumPy."""
+        permutation = SeekablePermutation(n, seed=5)
+        random = np.random.default_rng(0)
+        values = random.integers(0, n - 1, 300, dtype=np.uint64, endpoint=True)
+        items = permutation.at_batch(values)
+        assert items.tolist() == [permutation.at(int(value)) for value in values]
+        assert permutation.index_of_batch(items).tolist() == values.tolist()
+
+    @pytest.mark.parametrize("n", [1025, 40_000, 65_537])
+    def test_of_all_positions_are_every_item_once(self, n: int) -> None:
+        """These arrays are handled in several parts, which must not overlap."""
+        items = PermutationStream(n, seed=3).at_batch(1, np.arange(n))
+        assert np.array_equal(np.sort(items), np.arange(n))
+
+    def test_belong_to_their_epoch(self) -> None:
+        permutations = PermutationStream(5000, seed=3)
+        items = permutations.at_batch(2, [0, 1, 4999])
+        assert items.tolist() == [permutations.at(2, i) for i in (0, 1, 4999)]
+        assert permutations.position_of_batch(2, items).tolist() == [0, 1, 4999]
 
 
-@pytest.mark.parametrize("n", [1025, 40_000, 65_537])
-def test_an_array_of_all_positions_gives_every_item_once(n: int) -> None:
-    items = PermutationStream(n, seed=3).at_batch(1, np.arange(n))
-    assert (np.sort(items) == np.arange(n)).all()
+class TestTypes:
+    """Any array of integers will do, and the result fits in with other arrays."""
+
+    @pytest.mark.parametrize("n", [10, 5000])
+    @pytest.mark.parametrize(
+        "dtype",
+        [
+            "int8",
+            "uint8",
+            "int32",
+            "int64",
+            "uint64",
+            pytest.param(">i4", id="swapped"),
+        ],
+    )
+    def test_keep_the_shape(self, n: int, dtype: str) -> None:
+        permutation = SeekablePermutation(n, seed=1)
+        items = permutation.at_batch(np.arange(6, dtype=dtype).reshape(2, 3))
+        assert (items.shape, items.dtype) == ((2, 3), np.int64)
+        assert items[1, 2] == permutation.at(5)
+
+    def test_can_be_a_single_number_or_nothing(self, subtests: pytest.Subtests) -> None:
+        permutation = SeekablePermutation(5000, seed=1)
+        with subtests.test("a number"):
+            assert permutation.at_batch(7).shape == ()
+            assert permutation.at_batch(7) == permutation.at(7)
+        with subtests.test("nothing"):
+            assert permutation.at_batch([]).tolist() == []
+            assert permutation.at_batch([]).dtype == np.int64
+
+    def test_are_unsigned_only_if_the_items_need_it(self) -> None:
+        """Signed ones are what NumPy and PyTorch use for an index."""
+        assert SeekablePermutation(2**63, 0).at_batch([0]).dtype == np.int64
+        assert SeekablePermutation(2**63 + 1, 0).at_batch([0]).dtype == np.uint64
+
+    def test_leave_the_input_as_it_was(self) -> None:
+        """An array of this type could be changed in place, because it needs no copy."""
+        positions = np.arange(100, dtype=np.uint64)
+        SeekablePermutation(5000, seed=1).at_batch(positions)
+        assert np.array_equal(positions, np.arange(100))
 
 
-def test_epochs_have_their_own_arrays() -> None:
-    permutations = PermutationStream(5000, seed=3)
-    items = permutations.at_batch(2, [0, 1, 4999])
-    assert items.tolist() == [permutations.at(2, i) for i in (0, 1, 4999)]
-    assert permutations.position_of_batch(2, items).tolist() == [0, 1, 4999]
+class TestMistakes:
+    """Impossible values are refused, as they are one at a time."""
 
+    @pytest.mark.parametrize("n", [10, 5000])
+    @pytest.mark.parametrize("beyond", [False, True], ids=["negative", "too large"])
+    def test_values_outside_the_order(self, n: int, *, beyond: bool) -> None:
+        permutation = SeekablePermutation(n, seed=1)
+        values = [0, n if beyond else -1]
+        with pytest.raises(IndexError, match="all values must be in"):
+            permutation.at_batch(values)
+        with pytest.raises(ValueError, match="all values must be in"):
+            permutation.index_of_batch(values)
 
-@pytest.mark.parametrize("n", [10, 5000])
-@pytest.mark.parametrize("dtype", ["int8", "uint8", "int32", "int64", "uint64", ">i4"])
-def test_shape_is_kept_for_every_integer_type(n: int, dtype: str) -> None:
-    permutation = SeekablePermutation(n, seed=1)
-    items = permutation.at_batch(np.arange(6, dtype=dtype).reshape(2, 3))
-    assert (items.shape, items.dtype) == ((2, 3), np.int64)
-    assert items[1, 2] == permutation.at(5)
+    @pytest.mark.parametrize("values", [[0.0], [True], ["1"], [None]])
+    def test_values_that_are_not_integers(self, values: Any) -> None:
+        """A list of true and false is a mask, and not a list of positions."""
+        with pytest.raises(TypeError, match="expected integers"):
+            SeekablePermutation(5000, seed=1).at_batch(values)
 
-
-def test_a_single_number_and_nothing_at_all() -> None:
-    permutation = SeekablePermutation(5000, seed=1)
-    assert permutation.at_batch(7).shape == ()
-    assert permutation.at_batch(7) == permutation.at(7)
-    assert permutation.at_batch([]).tolist() == []
-    assert permutation.at_batch([]).dtype == np.int64
-
-
-def test_the_input_is_not_changed() -> None:
-    positions = np.arange(100, dtype=np.uint64)
-    SeekablePermutation(5000, seed=1).at_batch(positions)
-    assert (positions == np.arange(100)).all()
-
-
-def test_only_very_large_n_gives_unsigned_items() -> None:
-    assert SeekablePermutation(2**63, 0).at_batch([0]).dtype == np.int64
-    assert SeekablePermutation(2**63 + 1, 0).at_batch([0]).dtype == np.uint64
-
-
-@pytest.mark.parametrize("n", [10, 5000])
-def test_rejects_values_outside_the_domain(n: int) -> None:
-    permutation = SeekablePermutation(n, seed=1)
-    for value in (-1, n):
-        with pytest.raises(IndexError):
-            permutation.at_batch([0, value])
-        with pytest.raises(ValueError):
-            permutation.index_of_batch([0, value])
-
-
-@pytest.mark.parametrize("values", [[0.0], [True], ["1"], [None]])
-def test_rejects_values_that_are_not_integers(values: Any) -> None:
-    with pytest.raises(TypeError):
-        SeekablePermutation(5000, seed=1).at_batch(values)
-
-
-@given(
-    n=st.integers(1, 3000),
-    start=st.integers(0, 10**12),
-    count=st.integers(0, 5000),
-)
-def test_item_schedule_agrees_with_the_stream(n: int, start: int, count: int) -> None:
-    permutations = PermutationStream(n, seed=9)
-    stream = permutations.stream(start)
-    expected = [next(stream) for _ in range(count)]
-    assert permutations.schedule(start, count).tolist() == expected
+    def test_schedules_of_what_does_not_exist(self, subtests: pytest.Subtests) -> None:
+        run = TrainingRun(100, seed=4, batch_size=3, world_size=2)
+        run = run.resume(5, world_size=1)
+        with (
+            subtests.test("count"),
+            pytest.raises(ValueError, match="count must not be negative"),
+        ):
+            run.schedule(0, -1)
+        with (
+            subtests.test("step"),
+            pytest.raises(IndexError, match="step must not be negative"),
+        ):
+            run.schedule(-1, 2)
+        with (
+            subtests.test("rank that is gone halfway"),
+            pytest.raises(IndexError, match=r"rank must be in \[0, 1\) at step 5"),
+        ):
+            run.schedule(3, 5, rank=1)
+        for start, count in ((-1, 5), (5, -1)):
+            with (
+                subtests.test("items", start=start, count=count),
+                pytest.raises(ValueError, match="must not be negative"),
+            ):
+                run.permutations.schedule(start, count)
 
 
 @pytest.mark.parametrize("remainder", ["pad", "drop", "uneven"])
-def test_batch_schedule_agrees_with_batches(remainder: Any) -> None:
-    # Covers epoch ends, padding, empty batches and a change of layout.
-    run = TrainingRun(
-        101,
-        seed=4,
-        batch_size=3,
-        world_size=5,
-        remainder=remainder,
-    ).resume(12, batch_size=4, world_size=3)
+def test_a_schedule_has_the_coming_batches(remainder: Any) -> None:
+    """This goes over the ends of epochs, padding, empty batches and a new layout."""
+    run = TrainingRun(101, seed=4, batch_size=3, world_size=5, remainder=remainder)
+    run = run.resume(12, batch_size=4, world_size=3)
     for rank in range(3):
-        batches = run.schedule(2, 60, rank)
-        assert [tuple(batch.tolist()) for batch in batches] == [
-            run.batch(step, rank) for step in range(2, 62)
-        ]
+        batches = [tuple(batch.tolist()) for batch in run.schedule(2, 60, rank)]
+        assert batches == [run.batch(step, rank) for step in range(2, 62)], f"{rank=}"
     assert run.schedule(5, 0) == []
 
 
-def test_schedules_reject_impossible_requests() -> None:
-    run = TrainingRun(100, seed=4, batch_size=3, world_size=2).resume(5, world_size=1)
-    with pytest.raises(ValueError, match="count"):
-        run.schedule(0, -1)
-    with pytest.raises(IndexError, match="step"):
-        run.schedule(-1, 2)
-    with pytest.raises(IndexError, match="rank"):
-        run.schedule(3, 5, rank=1)
-    for arguments in ((-1, 5), (5, -1)):
-        with pytest.raises(ValueError, match="must not be negative"):
-            run.permutations.schedule(*arguments)
-
-
-def test_numpy_is_only_needed_for_arrays(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_only_arrays_need_numpy(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The package has no dependencies, so the error says what to install."""
     monkeypatch.setitem(sys.modules, "numpy", None)
-    monkeypatch.delitem(sys.modules, "trailmix.arrays", raising=False)
+    monkeypatch.delitem(sys.modules, "trailmix._arrays", raising=False)
     run = TrainingRun(5000, seed=1, batch_size=4)
     assert run.when(run.batch(3, rank=0)[0], epoch=0)[0].step == 3
-    with pytest.raises(ImportError, match=r"trailmix\[numpy\]"):
+    with pytest.raises(ImportError, match=r"install trailmix\[numpy\]"):
         run.schedule(0, 1)
