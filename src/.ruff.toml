@@ -6,3 +6,7 @@ extend-ignore = [
     # NumPy is optional, so `_arrays` is only loaded when someone asks for an array
     "import-outside-top-level",
 ]
+
+[lint.per-file-ignores]
+# A state is refused with a ValueError, whatever is wrong with it, so one is enough to catch
+"trailmix/_state.py" = ["type-check-without-type-error"]
