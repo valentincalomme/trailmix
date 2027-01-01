@@ -55,6 +55,26 @@ jobs:
         run: just docs
         working-directory: released
 
+      # Recording takes over a minute, so it is only done again when something changed
+      - name: Look for recordings of the same code
+        id: recordings
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            site/assets/demo.gif
+            released/site/assets/demo.gif
+          key: recordings-${{ hashFiles('**/docs/demo.tape', '**/src/trailmix/*.py', '**/.config/mise.record.toml') }}
+
+      # Each version shows its own. 0.1.0rc0 is older than the script, so it has none.
+      - name: Record the Python session on the home page
+        if: steps.recordings.outputs.cache-hit != 'true'
+        run: |
+          just record
+          if [ -f released/docs/demo.tape ]; then
+            cd released
+            just record
+          fi
+
       # The release goes on top of main. So a page that is new on main also has the address
       # that it gets with the next release, with the banner, and links to it already work.
       - name: Put both in one site

@@ -32,11 +32,11 @@ install:
     uv sync {{ loaders }}
     uv run prek install --prepare-hooks
 
-# Upgrade uv, just and all dependencies. Needs mise.
+# Upgrade uv, just, VHS and all dependencies. Needs mise.
 [group("setup")]
 upgrade:
-    mise upgrade --bump
-    mise lock
+    mise --env record upgrade --bump
+    mise --env record lock
     uv lock --upgrade
     uv sync {{ loaders }}
 
@@ -156,6 +156,12 @@ docs:
 [group("docs")]
 serve-docs:
     uv run python -m zensical serve
+
+# Record the Python session on the home page, to look at in site/assets/demo.gif. Needs mise, which gets the rest.
+[group("docs")]
+record:
+    @# The newest Python, because it has colours and indents by itself, which the script counts on
+    mise --env record exec -- uv run --isolated --no-default-groups --python {{ newest }} vhs docs/demo.tape
 
 # Find dead links in the documentation and the README, on the internet too
 [group("docs")]

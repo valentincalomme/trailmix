@@ -20,6 +20,10 @@ hide:
 
 </div>
 
+<div class="demo">
+<img src="assets/demo.gif" width="840" height="992" alt="A Python session that trains for 120 steps, saves its state and stops. A new session loads the state and continues with the batch of step 120. It then looks up which items step 120 used, and that item 998 is used at steps 120, 434, 690 and 960.">
+</div>
+
 The loss jumps at step 48,213. Which records were in that batch? Someone asks for their data to be removed. Which checkpoints were trained on it?
 
 With an ordinary shuffle, you can only answer if you logged every index, or replay the whole sampler. trailmix computes the order of the data instead of storing it, so any step can be looked up directly:

@@ -51,6 +51,7 @@
 !/docs/
 !/docs/**/
 !/docs/**/*.md
+!/docs/demo.tape
 !/docs/assets/*
 
 # The package. It has no .gitignore of its own, because that would end up in the wheel.

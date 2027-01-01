@@ -28,6 +28,7 @@ just check     # runs the linter, type checker and tests
 | `just test-on 3.12` | Runs the tests on another Python version, without and with NumPy |
 | `just test-lowest` | Runs the tests with the oldest dependencies that are allowed |
 | `just serve-docs` | Shows this site while you work on it |
+| `just record` | Makes the recording on the home page |
 | `just links` | Finds dead links, also on other sites. This runs every week, and not on each pull request |
 | `just ci` | Runs what the workflows run, except for other systems |
 
@@ -61,6 +62,8 @@ Someone who trained a model a year ago must still get the right answers. So the 
 - The class reference comes from the docstrings. To change a text there, change the docstring.
 - Measurements are only in `benchmarks/results.json`. `just benchmark speed` measures one part again and writes it there, and the pages take their numbers from that file. Read them afterwards, to see if their conclusions still hold. A test compares the copies in the README.
 - Tests also fail when a public name isn't in the reference, a page isn't in the navigation, no page shows an example, or a link between pages is broken.
+
+The recording on the home page comes from the script `docs/demo.tape`, which [VHS](https://github.com/charmbracelet/vhs) runs. The `deploy-docs` workflow makes it when the documentation is published, so it is not in the repository. To try out a script, run `just record` and open `site/assets/demo.gif`. This needs mise, which then downloads VHS, ffmpeg and the font. A pull request that changes the script gets a preview from the `record` workflow, under "Artifacts" in its run. `tests/test_demo.py` compares what the session prints.
 
 To add a page, put it in `start`, `guides`, `reference` or `contributing`, and add it to `nav` in `zensical.toml` and to the `index.md` of its folder.
 

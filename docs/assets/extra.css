@@ -36,6 +36,16 @@
   margin: 0.25rem;
 }
 
+/* The recording on the home page */
+.demo {
+  margin: 0 auto 2rem;
+  max-width: 34rem;
+}
+
+.demo img {
+  border-radius: 0.5rem;
+}
+
 /* Error messages are one long line */
 .language-text pre > code {
   white-space: pre-wrap;
