@@ -59,7 +59,7 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 ### A state only fits its own dataset
 
-*Working choice.* A state is refused for another number of items, seed or number of rounds, and when it has keys that the package doesn't know. A wrong answer about lineage is worse than an error. The price is that a dataset that grew needs a new run.
+*Working choice.* A state is refused for another number of items, seed, number of rounds or name of the dataset, and when it has keys that the package doesn't know. A wrong answer about lineage is worse than an error. The price is that a dataset that grew needs a new run. The name is optional, and a name on one side only is accepted, so that people can start to use it in the middle of a run.
 
 ### A state is loaded into the run
 
