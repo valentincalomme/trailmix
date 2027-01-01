@@ -157,14 +157,15 @@ serve-docs:
 links: docs
     uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/trailmix file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md .github/SECURITY.md
 
-# Build the package, slim the wheel, try it on its own, and check how PyPI will show it
+# Build the package, slim the wheel, test what gets published, and check how PyPI will show it
 [group("release")]
 build:
     @# The wheel is made from the source distribution, so this fails if a file is missing there
     uv build --clear --out-dir built
     uv build --sdist --clear
     uv run --group release slimify slim --config .config/slimify.toml built/*.whl -o dist
-    uv run --group release slimify verify built/*.whl dist/*.whl
+    @# Imports every module of both wheels, and runs all tests with each instead of with src
+    uv run {{ loaders }} --group release slimify verify built/*.whl dist/*.whl --command "python -m {{ pytest }}"
     @# This fails if the wheel in dist was not slimmed
     uv run --group release slimify check dist/*.whl --forbid-comments all
     @# Only the wheel can give it the package, and nothing else is installed
