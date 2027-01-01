@@ -64,3 +64,19 @@ def test_a_pass_that_stopped_early() -> None:
 
     with pytest.raises(RuntimeError, match=shown("stopped_early")):
         next(iter(sampler))
+
+
+def test_a_loader_that_is_divided_again() -> None:
+    pytest.importorskip("accelerate")
+    from accelerate.data_loader import prepare_data_loader
+    from torch import arange
+    from torch.utils.data import DataLoader, TensorDataset
+
+    from trailmix.torch import LineageBatchSampler
+
+    run = TrainingRun(n=1000, seed=42, batch_size=4, world_size=2)
+    sampler = LineageBatchSampler(run, rank=0)
+    loader = DataLoader(TensorDataset(arange(1000)), batch_sampler=sampler)
+
+    with pytest.raises(RuntimeError, match=shown("divided_again")):
+        prepare_data_loader(loader, num_processes=2, process_index=0)

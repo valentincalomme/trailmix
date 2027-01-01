@@ -20,8 +20,8 @@ class LineageBatchSampler(Sampler[list[int]]):
     """The batches of one rank of a `TrainingRun`, for a PyTorch ``DataLoader``.
 
     Pass it as ``batch_sampler``. Each pass over the loader gives the rest of the
-    current epoch, and the next pass continues with the next epoch. There is no
-    ``set_epoch``. Every epoch has its own order without it.
+    current epoch, and the next pass continues with the next epoch. You don't
+    have to call `set_epoch`. Every epoch has its own order without it.
 
     Count the steps you train on, over all epochs. That number is what lineage
     lookups expect. It is also what to save, because a loader with worker
@@ -34,6 +34,9 @@ class LineageBatchSampler(Sampler[list[int]]):
 
     ``StatefulDataLoader`` from torchdata counts by itself. Its own ``state_dict``
     and ``load_state_dict`` work with this sampler.
+
+    The run already divides the batches over the ranks. Accelerate does that too, so
+    call its ``prepare_data_loader`` with ``num_processes=1`` and ``process_index=0``.
 
     Two things break the link between steps and batches: ``in_order=False`` in the
     loader, and leaving a pass early without calling `start_from`.
@@ -111,6 +114,43 @@ class LineageBatchSampler(Sampler[list[int]]):
         """
         self._stream = self.run.stream(self.rank, step)
         self._in_pass = False
+
+    def set_epoch(self, epoch: int) -> None:
+        """Start the next pass at the first step of ``epoch``, if that lies ahead.
+
+        Training libraries call this before each epoch. After a restart, it tells the
+        sampler how far the training was. An epoch that has started or is over changes
+        nothing, because a library can count from 0 again after a state was loaded. Use
+        `start_from` to go back.
+        """
+        # A pass that stopped early still raises an error, because skipping its last
+        # steps would shift the count of the training loop
+        if epoch > self.run.epoch_of(self.step):
+            step = self.run.start_of_epoch(epoch)
+            self._stream = self.run.stream(self.rank, step)
+
+    @property
+    def sampler(self) -> LineageBatchSampler:
+        """This sampler itself, where training libraries look for `set_epoch`.
+
+        The batch samplers of PyTorch take their items from another sampler, which has
+        the epoch. Some versions of Accelerate only call it there.
+        """
+        return self
+
+    @property
+    def drop_last(self) -> bool:
+        """Always an error: only code that divides the batches again asks for this.
+
+        Accelerate does so in ``prepare``, if there are several processes. Each process
+        would then train on a part of its batches, and nobody would see it.
+        """
+        msg = (
+            "the run already divides the batches over the processes, and something "
+            "wants to divide them again: with Accelerate, use prepare_data_loader "
+            "with num_processes=1 and process_index=0 instead of prepare"
+        )
+        raise RuntimeError(msg)
 
     def load_state_dict(self, state: Mapping[str, Any]) -> None:
         """Continue from a state saved with `TrainingRun.state_dict`.

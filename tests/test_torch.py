@@ -200,6 +200,58 @@ class TestResuming:
         assert sampler.step == 0
 
 
+class TestSetEpoch:
+    """Training libraries call it before each epoch, also when that isn't needed."""
+
+    def test_moves_a_new_sampler_to_a_later_epoch(self) -> None:
+        run = make_run()
+        sampler = LineageBatchSampler(run)
+        sampler.set_epoch(2)
+        assert one_pass(make_loader(sampler)) == expected(run, 2 * STEPS, 3 * STEPS)
+
+    def test_changes_nothing_when_called_in_every_epoch(self) -> None:
+        run = make_run()
+        sampler = LineageBatchSampler(run)
+        loader = make_loader(sampler)
+        batches = []
+        for epoch in range(3):
+            sampler.set_epoch(epoch)
+            batches += one_pass(loader)
+        assert batches == expected(run, 0, 3 * STEPS)
+
+    @pytest.mark.parametrize("epoch", [0, 1])
+    def test_never_goes_back_after_loading_a_state(self, epoch: int) -> None:
+        """Accelerate counts epochs from 0 in every process, whatever was loaded."""
+        run = make_run().resume(70, batch_size=16)
+        sampler = LineageBatchSampler(make_run(batch_size=16))
+        sampler.load_state_dict(run.state_dict(step=70))
+        sampler.set_epoch(epoch)
+        stop = run.end_of_epoch(70)
+        assert one_pass(make_loader(sampler)) == expected(run, 70, stop)
+
+    def test_finds_an_epoch_after_a_change_of_layout(self) -> None:
+        run = make_run().resume(70, batch_size=16)
+        sampler = LineageBatchSampler(make_run(batch_size=16))
+        sampler.load_state_dict(run.state_dict(step=70))
+        sampler.set_epoch(2)
+        assert sampler.step == run.end_of_epoch(70)
+
+    def test_is_also_found_on_the_inner_sampler(self) -> None:
+        """Accelerate 1.0 doesn't look for it on the batch sampler itself."""
+        sampler = LineageBatchSampler(make_run())
+        sampler.sampler.set_epoch(1)
+        assert sampler.step == STEPS
+
+    def test_does_not_hide_a_pass_that_stopped_early(self) -> None:
+        """Otherwise, the steps that were left out would shift the count."""
+        sampler = LineageBatchSampler(make_run())
+        loader = make_loader(sampler)
+        list(islice(loader, 5))
+        sampler.set_epoch(1)
+        with pytest.raises(RuntimeError, match="start_from"):
+            next(iter(loader))
+
+
 @pytest.mark.parametrize("workers", [0, 2])
 @pytest.mark.parametrize("stop", [1, 7, 63, 70])
 def test_a_stateful_loader_counts_by_itself(workers: int, stop: int) -> None:

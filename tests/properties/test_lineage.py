@@ -65,7 +65,7 @@ def test_a_checkpoint_has_seen_the_uses_before_it(
 
 
 @given(case=plans(), seed=SEEDS)
-def test_epochs_end_where_the_log_says(case: tuple[int, Plan], seed: int) -> None:
+def test_epochs_start_and_end_as_logged(case: tuple[int, Plan], seed: int) -> None:
     """A layout can change within an epoch, which moves the end of it."""
     n, plan = case
     # Enough extra steps to finish the last epoch.
@@ -74,6 +74,7 @@ def test_epochs_end_where_the_log_says(case: tuple[int, Plan], seed: int) -> Non
     epochs = [epoch for epoch, _ in simulate(run.permutations, plan)]
     for step, epoch in enumerate(epochs):
         assert run.epoch_of(step) == epoch, f"{step=}"
+        assert run.start_of_epoch(epoch) == epochs.index(epoch), f"{step=}"
         if epoch < epochs[-1]:
             assert run.end_of_epoch(step) == epochs.index(epoch + 1), f"{step=}"
 

@@ -18,6 +18,14 @@ You left the loop over a `DataLoader` before the epoch ended. The loader may hav
 
 `LineageBatchSampler` gives the batches of one rank. In a run with several ranks, [each process says which one it is](pytorch.md#train-on-several-ranks).
 
+### Something divides the batches again
+
+```text
+--8<-- "tests/usage/output/divided_again.txt"
+```
+
+You passed the loader to `accelerator.prepare` in a training with several processes, or used the `Trainer` in that way. [Prepare the loader](accelerate.md#train-with-accelerate) without dividing it.
+
 ### There are too few items for one step
 
 ```python

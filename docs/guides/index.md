@@ -28,6 +28,10 @@ Each guide answers one question. If trailmix is new to you, [get started](../sta
 
     Train on a `Dataset`, and read the records of any step.
 
+- :lucide-rocket:{ .lg .middle } **[Use it with Accelerate and the Trainer](accelerate.md)**
+
+    Leave the division over processes to the run, and resume in any epoch.
+
 - :lucide-network:{ .lg .middle } **[Train on several ranks](ranks.md)**
 
     Divide the items over processes, and choose what happens to the rest.

@@ -191,6 +191,15 @@ class TrainingRun:
         """
         return self._find(self._segment_at(step), step)[0]
 
+    def start_of_epoch(self, epoch: int) -> int:
+        """Return the first step of ``epoch``.
+
+        Raises `ValueError` if ``epoch`` is negative.
+        """
+        # Every layout uses the first position of an epoch, and uses it first
+        item = self._permutations.at(epoch, 0)
+        return self.when(item, epoch)[0].step
+
     def end_of_epoch(self, step: int) -> int:
         """Return the first step of the epoch after the one of ``step``.
 

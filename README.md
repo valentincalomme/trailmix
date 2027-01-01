@@ -77,7 +77,7 @@ The [quick start](https://valentincalomme.github.io/trailmix/start/) goes on fro
 
 - **[Lineage in both directions](https://valentincalomme.github.io/trailmix/guides/lineage/)**, from a step to its items and from an item to its steps, for every epoch and rank.
 - **[Exact resuming](https://valentincalomme.github.io/trailmix/guides/resuming/)** in the middle of an epoch, from a small state that fits in JSON. The batch size and the number of ranks may change, and earlier steps keep their lineage.
-- **[A batch sampler for PyTorch](https://valentincalomme.github.io/trailmix/guides/pytorch/)**, which also works with [Hugging Face datasets](https://valentincalomme.github.io/trailmix/guides/hugging-face/).
+- **[A batch sampler for PyTorch](https://valentincalomme.github.io/trailmix/guides/pytorch/)**, which also works with [Hugging Face datasets](https://valentincalomme.github.io/trailmix/guides/hugging-face/) and with [Accelerate and the Hugging Face Trainer](https://valentincalomme.github.io/trailmix/guides/accelerate/).
 - **[Several ranks](https://valentincalomme.github.io/trailmix/guides/ranks/)**, divided in the same way as PyTorch's `DistributedSampler` does, without any communication.
 - **[Look-ahead](https://valentincalomme.github.io/trailmix/guides/look-ahead/)**: get the batches of the coming steps, and fetch their files before they are needed.
 - **[The order on its own](https://valentincalomme.github.io/trailmix/guides/cookbook/)**, for samples, ticket numbers and folds, with lookup in both directions.

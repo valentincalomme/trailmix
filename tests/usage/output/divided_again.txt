@@ -1,0 +1,1 @@
+the run already divides the batches over the processes, and something wants to divide them again: with Accelerate, use prepare_data_loader with num_processes=1 and process_index=0 instead of prepare
