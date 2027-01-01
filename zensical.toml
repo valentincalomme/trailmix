@@ -32,6 +32,7 @@ nav = [
         { "Train with it" = [
             { "Use it with PyTorch" = "guides/pytorch.md" },
             { "Use it with Hugging Face" = "guides/hugging-face.md" },
+            { "Use it with Accelerate and the Trainer" = "guides/accelerate.md" },
             { "Train on several ranks" = "guides/ranks.md" },
             { "Write your own loader" = "guides/data-loading.md" },
             { "Solve problems" = "guides/problems.md" },

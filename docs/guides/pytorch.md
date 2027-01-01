@@ -28,7 +28,7 @@ Pass the sampler as `batch_sampler`. The batch size and the shuffling belong to 
 --8<-- "tests/usage/test_pytorch.py:train"
 ```
 
-Each pass over the loader is one epoch, and the next pass continues with the next epoch. There is no `set_epoch` to call.
+Each pass over the loader is one epoch, and the next pass continues with the next epoch. You don't have to call `set_epoch`.
 
 Count the steps yourself, over all epochs, as `step` does here. This number is what lineage lookups and saved states need.
 
@@ -72,7 +72,7 @@ Give each process its own rank. The commented lines are what you write in real d
 --8<-- "tests/usage/test_pytorch.py:ranks"
 ```
 
-Do not add a `DistributedSampler`, because the run already divides the items. [Train on several ranks](ranks.md) describes the choices for datasets that do not divide equally.
+Do not add a `DistributedSampler`, because the run already divides the items. Accelerate and the Hugging Face `Trainer` [need one setting for that](accelerate.md). [Train on several ranks](ranks.md) describes the choices for datasets that do not divide equally.
 
 ## Leave an epoch early
 

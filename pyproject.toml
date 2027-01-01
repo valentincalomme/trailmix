@@ -64,6 +64,7 @@ lint = [
 # Real loaders, to test the adapters against. Not part of dev, because PyTorch and Arrow are
 # large. The recipes that need them ask for this group.
 integrations = [
+    "accelerate>=1.0",
     "datasets>=3.0",
     # For datasets. Without these, `just test-lowest` gets new ones, which need a later NumPy
     # than PyTorch 2.1 can use.
@@ -71,6 +72,7 @@ integrations = [
     "pyarrow>=15.0",
     "torch>=2.1",
     "torchdata>=0.8",
+    "transformers>=4.46",
 ]
 # Not part of dev, because only `just build` and `just release` need it
 release = [
