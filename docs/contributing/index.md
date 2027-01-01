@@ -2,7 +2,7 @@
 
 ## Report a problem or suggest something
 
-[Open an issue](https://github.com/valentincalomme/trailmix/issues/new). For a problem, add the parameters of the run, what you expected, and the versions of trailmix and Python. Do the same before you build something new, so that you don't build what doesn't fit.
+[Open an issue](https://github.com/valentincalomme/trailmix/issues/new). For a problem, add the parameters of the run, what you expected, and the versions of trailmix and Python. Do the same before you build something new, so that you don't build what doesn't fit. For something that puts people at risk, follow the [security policy](https://github.com/valentincalomme/trailmix/security/policy) instead.
 
 ## Set up the project
 
