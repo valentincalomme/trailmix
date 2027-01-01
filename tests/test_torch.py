@@ -252,6 +252,12 @@ class TestSetEpoch:
             next(iter(loader))
 
 
+def test_printing_a_sampler_shows_where_it_is() -> None:
+    run = make_run(world_size=2)
+    sampler = LineageBatchSampler(run, rank=1, start_step=5)
+    assert repr(sampler) == f"LineageBatchSampler({run}, rank=1, step=5)"
+
+
 @pytest.mark.parametrize("workers", [0, 2])
 @pytest.mark.parametrize("stop", [1, 7, 63, 70])
 def test_a_stateful_loader_counts_by_itself(workers: int, stop: int) -> None:
