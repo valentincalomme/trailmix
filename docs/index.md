@@ -9,6 +9,8 @@ hide:
 
 <div class="hero" markdown>
 
+![Logo of trailmix: a machine that mixes shapes and packs them in boxes](assets/logo.png)
+
 # trailmix
 
 **Know what your model saw, and when.** Ask which items were used at any training step, and at which steps an item was used. The answers are computed, without a log.
