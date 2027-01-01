@@ -4,10 +4,6 @@ You describe a training run, train with its batches, and can then ask what happe
 
 ## Install
 
-!!! note "Not on PyPI yet"
-
-    Until version 0.1.0 is there, use `uv add git+https://github.com/valentincalomme/trailmix`.
-
 === "uv"
 
     ```sh
