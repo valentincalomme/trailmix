@@ -53,6 +53,7 @@ nav = [
         { "Permutations" = "reference/permutations.md" },
         { "PyTorch" = "reference/torch.md" },
         { "Saved state" = "reference/state.md" },
+        { "Specification of the order" = "reference/specification.md" },
         { "Guarantees and limits" = "reference/guarantees.md" },
         { "Benchmarks" = "reference/benchmarks.md" },
         { "Changelog" = "reference/changelog.md" },
