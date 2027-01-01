@@ -8,7 +8,7 @@
 
 Before the first release, also remove the notes in `README.md` and `docs/start/index.md` that the package is not on PyPI yet. A test fails until they are gone.
 
-The `release` workflow does the rest. It runs every test, publishes to PyPI, makes the tag and the GitHub release, and publishes [the documentation of that version](#what-the-site-shows). It publishes a version only if the changelog has a part about it and there is no tag for it yet. So a correction in an older part of the changelog publishes nothing.
+The `release` workflow does the rest. It runs the same checks as a pull request and every test on every system and version of Python, publishes to PyPI, makes the tag and the GitHub release, and publishes [the documentation of that version](#what-the-site-shows). It publishes a version only if the changelog has a part about it and there is no tag for it yet. So a correction in an older part of the changelog publishes nothing.
 
 The wheel on PyPI is a smaller copy without comments, which [slimify](https://github.com/valentincalomme/slimify) makes. `just build` runs the tests with the original wheel and with that copy, so what gets published is what was tested. Only the tests that start several processes are left out, because they are slow. CI does this for every pull request too.
 
