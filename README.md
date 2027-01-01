@@ -23,8 +23,6 @@ The technique is not new. It is a Feistel network with cycle-walking, which alre
 
 ## Install
 
-Version 0.1.0 is not on PyPI yet. Until then, use `uv add git+https://github.com/valentincalomme/trailmix`.
-
 You need Python 3.11 or later. There are no required dependencies.
 
 ```sh

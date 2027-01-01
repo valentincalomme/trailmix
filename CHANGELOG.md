@@ -9,3 +9,15 @@ A saved state only works with the order that it was saved with. Its `algo_versio
 | 0.1.0 and later | 1 |
 
 <!-- towncrier release notes start -->
+
+## 0.1.0rc0 (2027-01-01)
+
+### Added
+
+- Add `TrainingRun`, which tells you which items every rank used at any training step, and at which steps an item was used, without a log.
+- Add saving and resuming of a training run as a small dictionary, also with another batch size or number of ranks. A damaged dictionary is refused, and so is one of a dataset with another name.
+- Add `LineageBatchSampler`, a batch sampler for the `DataLoader` of PyTorch, with `trailmix[torch]`. It also works with Accelerate and the `Trainer` of Hugging Face.
+- Add `schedule`, which gives the items or batches of the next steps, so that a loader can fetch them early.
+- Add support for NumPy arrays, to look up many items at once, with `trailmix[numpy]`.
+- Add `SeekablePermutation`, a random order of up to 2^64 items that can be read from any position, and searched for an item, without storing a list.
+- Add `EpochPermutations` and `ItemStream`, which give items epoch after epoch, each in a new order, and `BatchStream`, which gives the batches of one rank.
