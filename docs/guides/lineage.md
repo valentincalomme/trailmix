@@ -67,7 +67,7 @@ You discover that some records of the training set also occur in the evaluation 
 --8<-- "tests/usage/test_lineage_questions.py:contamination"
 ```
 
-Two of the ten records were used before step 100.
+Four of the ten records were used before step 100.
 
 ## Compare two runs
 

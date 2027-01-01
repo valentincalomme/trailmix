@@ -47,21 +47,21 @@ Train with its batches. They continue epoch after epoch:
 ```pycon
 >>> stream = run.stream(rank=1)
 >>> next(stream), next(stream)
-((0, 7), (4, 1))
+((7, 6), (9, 8))
 ```
 
 Which items were used at step 1, on each rank?
 
 ```pycon
 >>> run.locate(step=1)
-StepItems(step=1, epoch=0, batches=((5, 2), (4, 1)))
+StepItems(step=1, epoch=0, batches=((4, 2), (9, 8)))
 ```
 
 When was item 7 used in epoch 0?
 
 ```pycon
 >>> run.when(item=7, epoch=0)
-(ItemUse(step=0, epoch=0, rank=1, slot=1, padding=False),)
+(ItemUse(step=0, epoch=0, rank=1, slot=0, padding=False),)
 ```
 
 Had a checkpoint saved after 4 steps seen item 7, and how often?

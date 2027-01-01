@@ -31,11 +31,11 @@ def test_steps_per_epoch() -> None:
 def test_remainder_policies() -> None:
     # --8<-- [start:remainder]
     pad = TrainingRun(n=10, seed=42, batch_size=2, world_size=4)
-    assert pad.locate(step=0).batches == ((3, 5), (0, 4), (6, 2), (7, 1))
-    assert pad.locate(step=1).batches == ((8,), (9,), (3,), (0,))
+    assert pad.locate(step=0).batches == ((1, 4), (7, 9), (5, 2), (6, 8))
+    assert pad.locate(step=1).batches == ((3,), (0,), (1,), (7,))
 
     uneven = TrainingRun(n=10, seed=42, batch_size=2, world_size=4, remainder="uneven")
-    assert uneven.locate(step=1).batches == ((8,), (9,), (), ())
+    assert uneven.locate(step=1).batches == ((3,), (0,), (), ())
 
     drop = TrainingRun(n=10, seed=42, batch_size=2, world_size=4, remainder="drop")
     assert drop.locate(step=1).epoch == 1
