@@ -14,6 +14,8 @@ include_fragments = "anchor-only"
 exclude_path = ['^site/404\.html$']
 
 exclude = [
+    # The recording on the home page. It is only made when the documentation is published.
+    '/site/assets/demo\.gif$',
     # The button to edit a page. GitHub sends everyone who isn't signed in to the login page.
     '^https://github\.com/valentincalomme/trailmix/edit/',
     # PyPI adds this tab with JavaScript, so it isn't in the page that lychee gets
