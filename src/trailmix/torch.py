@@ -83,6 +83,10 @@ class LineageBatchSampler(Sampler[list[int]]):
         """
         return self._stream.step
 
+    def __repr__(self) -> str:
+        """Show the run, the rank and the step at which a pass starts."""
+        return f"LineageBatchSampler({self.run}, rank={self.rank}, step={self.step})"
+
     def __len__(self) -> int:
         """Return the number of batches in a pass that starts at `step`."""
         return self.run.end_of_epoch(self.step) - self.step

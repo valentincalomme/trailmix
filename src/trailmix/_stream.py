@@ -49,6 +49,10 @@ class ItemStream:
         """Position of the next item within its epoch."""
         return self._items_done % self._permutations.n
 
+    def __repr__(self) -> str:
+        """Show the order and the place in it."""
+        return f"ItemStream({self._permutations}, items_done={self._items_done})"
+
     def __iter__(self) -> ItemStream:
         """Return the stream itself."""
         return self

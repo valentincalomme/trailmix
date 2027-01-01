@@ -53,6 +53,10 @@ class BatchStream:
         """Step of the next batch, which is also the number of steps finished."""
         return self._step
 
+    def __repr__(self) -> str:
+        """Show the run, the rank and the next step."""
+        return f"BatchStream({self._run}, rank={self._rank}, step={self._step})"
+
     def __iter__(self) -> BatchStream:
         """Return the stream itself."""
         return self

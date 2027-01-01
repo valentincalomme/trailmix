@@ -101,6 +101,14 @@ class TestObjects:
         assert repr(EpochPermutations(50, 3)) == (
             "EpochPermutations(n=50, seed=3, rounds=8)"
         )
+        permutations = EpochPermutations(50, 3)
+        assert repr(permutations.stream(start_item=7)) == (
+            f"ItemStream({permutations}, items_done=7)"
+        )
+        training = TrainingRun(50, 3, batch_size=4, world_size=2)
+        assert repr(training.stream(rank=1, start_step=5)) == (
+            f"BatchStream({training}, rank=1, step=5)"
+        )
         run = repr(TrainingRun(50, 3, batch_size=4).resume(5, batch_size=2))
         assert "0: BatchLayout(batch_size=4" in run
         assert "5: BatchLayout(batch_size=2" in run
