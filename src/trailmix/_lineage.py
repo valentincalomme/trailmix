@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
     from trailmix._arrays import IntArray
 
-_STATE_KEYS = ("algo_version", "n", "seed", "rounds", "step", "segments")
+_STATE_KEYS = ("algo_version", "n", "seed", "rounds", "dataset", "step", "segments")
 
 
 class StepItems(NamedTuple):
@@ -60,6 +60,8 @@ class Segment:
     layout: BatchLayout
 
 
+# Each method is one question about a run, and people look for them in one place
+# ruff: ignore[too-many-public-methods]
 class TrainingRun:
     """The items of every step and rank of a training run, in both directions.
 
@@ -75,7 +77,7 @@ class TrainingRun:
     parameters uses, including steps that were not reached yet.
     """
 
-    __slots__ = ("_permutations", "_segments")
+    __slots__ = ("_dataset", "_permutations", "_segments")
 
     # These describe one run, and all but the first two are named by the caller
     # ruff: ignore[too-many-parameters]
@@ -89,10 +91,12 @@ class TrainingRun:
         remainder: Remainder = "pad",
         drop_last: bool = False,
         rounds: int = DEFAULT_ROUNDS,
+        dataset: str | None = None,
     ) -> None:
         """Describe a run from step 0.
 
-        Raises `ValueError` if a value is out of range, or if an epoch has no batch.
+        Raises `ValueError` if a value is out of range, or if an epoch has no batch,
+        and `TypeError` if ``dataset`` is not text.
 
         Args:
             n: Number of items in the dataset.
@@ -103,7 +107,14 @@ class TrainingRun:
                 ranks: ``"pad"``, ``"drop"`` or ``"uneven"``. See `BatchLayout`.
             drop_last: Whether each rank leaves out a last batch that is not full.
             rounds: See `SeekablePermutation`.
+            dataset: A name for the dataset and its version, such as
+                ``"wiki-2026-12"``. It is saved in the state, and a run with another
+                name refuses that state. It does not affect the order.
         """
+        if dataset is not None and not isinstance(dataset, str):
+            msg = f"dataset must be a name or None, got {dataset!r}"
+            raise TypeError(msg)
+        self._dataset = dataset
         self._permutations = EpochPermutations(n, seed, rounds=rounds)
         layout = BatchLayout(batch_size, world_size, remainder, drop_last)
         self._check_layout(layout)
@@ -113,6 +124,11 @@ class TrainingRun:
     def permutations(self) -> EpochPermutations:
         """The order of the items in each epoch, independent of the layout."""
         return self._permutations
+
+    @property
+    def dataset(self) -> str | None:
+        """The name of the dataset, if it has one."""
+        return self._dataset
 
     @property
     def segments(self) -> tuple[Segment, ...]:
@@ -127,20 +143,22 @@ class TrainingRun:
     def __repr__(self) -> str:
         """Show the parameters and all layouts."""
         layouts = ", ".join(f"{s.start_step}: {s.layout}" for s in self._segments)
-        return f"TrainingRun({self._permutations}, {{{layouts}}})"
+        name = "" if self._dataset is None else f", dataset={self._dataset!r}"
+        return f"TrainingRun({self._permutations}, {{{layouts}}}{name})"
 
     def __eq__(self, other: object) -> bool:
-        """Compare by parameters and layouts: equal runs use equal batches."""
+        """Compare by parameters, layouts and the name of the dataset."""
         if not isinstance(other, TrainingRun):
             return NotImplemented
-        return (self._permutations, self._segments) == (
+        return (self._permutations, self._segments, self._dataset) == (
             other._permutations,
             other._segments,
+            other._dataset,
         )
 
     def __hash__(self) -> int:
-        """Hash by parameters and layouts."""
-        return hash((self._permutations, self._segments))
+        """Hash by parameters, layouts and the name of the dataset."""
+        return hash((self._permutations, self._segments, self._dataset))
 
     def batch(self, step: int, rank: int) -> tuple[int, ...]:
         """Return the items that ``rank`` uses at ``step``.
@@ -335,6 +353,7 @@ class TrainingRun:
             "n": self._permutations.n,
             "seed": self._permutations.seed,
             "rounds": self._permutations.rounds,
+            "dataset": self._dataset,
             "step": index(step),
             "segments": [
                 # The epoch and offset follow from the earlier segments.
@@ -354,7 +373,10 @@ class TrainingRun:
             run = run.load_state_dict(state)
             stream = run.stream(rank, start_step=state["step"])
 
-        Raises `ValueError` if the state belongs to another order or is invalid.
+        If only one of the two has a name for the dataset, the new run gets that name.
+
+        Raises `ValueError` if the state belongs to another order or dataset, or is
+        invalid.
         """
         saved = type(self).from_state_dict(state)
         permutations = self._permutations
@@ -366,6 +388,14 @@ class TrainingRun:
                 "rounds": permutations.rounds,
             },
         )
+        if saved.dataset is None:
+            saved = type(self).from_state_dict({**state, "dataset": self._dataset})
+        elif self._dataset not in {None, saved.dataset}:
+            msg = (
+                f"the state belongs to the dataset {saved.dataset!r}, "
+                f"and this run to {self._dataset!r}"
+            )
+            raise ValueError(msg)
         return saved.resume(state["step"], **asdict(self.layout))
 
     @classmethod
@@ -388,7 +418,7 @@ class TrainingRun:
                 f"step {state['step']}, got {starts}"
             )
             raise ValueError(msg)
-        parameters = {name: state[name] for name in ("n", "seed", "rounds")}
+        parameters = {name: state[name] for name in ("n", "seed", "rounds", "dataset")}
         first, *later = (
             {key: value for key, value in segment.items() if key != "start_step"}
             for segment in state["segments"]
@@ -417,6 +447,7 @@ class TrainingRun:
             segments = (*kept, Segment(step, epoch, offset, layout))
         run = object.__new__(TrainingRun)
         run._permutations = self._permutations
+        run._dataset = self._dataset
         run._segments = segments
         return run
 

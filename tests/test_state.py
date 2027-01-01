@@ -86,6 +86,46 @@ class TestRestart:
                     assert run.locate(step) == old.locate(step), f"{step=}"
 
 
+class TestNameOfTheDataset:
+    """Another dataset can have the same size, and a state can't see the difference."""
+
+    @pytest.mark.parametrize(
+        ("saved_name", "name", "result"),
+        [
+            pytest.param("a", "a", "a", id="the same"),
+            pytest.param("a", None, "a", id="only in the state"),
+            pytest.param(None, "a", "a", id="only in the run"),
+            pytest.param(None, None, None, id="none"),
+        ],
+    )
+    def test_is_kept(
+        self, saved_name: str | None, name: str | None, result: str | None
+    ) -> None:
+        """People can start to use names in the middle of a run."""
+        state = json.loads(json.dumps(make_run(dataset=saved_name).state_dict(5)))
+        assert TrainingRun.from_state_dict(state).dataset == saved_name
+        run = make_run(dataset=name, batch_size=8).load_state_dict(state)
+        assert run.dataset == result
+        assert run.resume(9, batch_size=2).dataset == result
+
+    def test_has_to_be_the_same(self) -> None:
+        with pytest.raises(ValueError, match="the dataset 'a', and this run to 'b'"):
+            make_run(dataset="b").load_state_dict(make_run(dataset="a").state_dict(5))
+
+    def test_has_to_be_text(self) -> None:
+        """Anything else may not fit in JSON, or come back as something else."""
+        with pytest.raises(TypeError, match="dataset must be a name or None, got 3"):
+            make_run(dataset=3)
+        with pytest.raises(ValueError, match="text or null as dataset, got 3"):
+            TrainingRun.from_state_dict(make_run().state_dict(5) | {"dataset": 3})
+
+    def test_does_not_change_the_order(self) -> None:
+        named, other = make_run(dataset="a"), make_run()
+        assert named.locate(20) == other.locate(20)
+        assert named != other, "they are about different records"
+        assert "dataset='a'" in repr(named)
+
+
 class TestCopies:
     """Loaders send streams to other processes, and divide the work over them."""
 

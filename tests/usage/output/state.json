@@ -3,6 +3,7 @@
   "n": 1000,
   "seed": 42,
   "rounds": 8,
+  "dataset": "wiki-2026-12",
   "step": 150,
   "segments": [
     {
