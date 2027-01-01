@@ -54,6 +54,8 @@
 !/src/**/
 !/src/**/*.py
 !/src/**/py.typed
+# The instructions for coding agents, where tools look for them in a package
+!/src/trailmix/.agents/skills/**/*.md
 
 # Tests, with the output that the documentation shows
 !/tests/

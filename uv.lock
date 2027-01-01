@@ -3284,7 +3284,7 @@ lint = [
 ]
 release = [
     { name = "bump-my-version", specifier = ">=1.9.1" },
-    { name = "slimify", specifier = ">=0.1.0" },
+    { name = "slimify", specifier = ">=0.2.0" },
     { name = "twine", specifier = ">=7.0" },
 ]
 test = [

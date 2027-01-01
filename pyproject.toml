@@ -78,7 +78,7 @@ integrations = [
 # Not part of dev, because only `just build` and `just release` need it
 release = [
     "bump-my-version>=1.9.1",
-    "slimify>=0.1.0", # Makes the wheel smaller
+    "slimify>=0.2.0", # Makes the wheel smaller, and since 0.2.0 it leaves a skill alone
     "twine>=7.0",
 ]
 # Only this group is needed on every Python version, so keep it small

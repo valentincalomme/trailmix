@@ -40,6 +40,10 @@ Each guide answers one question. If trailmix is new to you, [get started](../sta
 
     Read ahead with threads or processes, in any framework.
 
+- :lucide-bot:{ .lg .middle } **[Work with coding agents](agents.md)**
+
+    Give your agent the instructions that come with the package.
+
 - :lucide-circle-help:{ .lg .middle } **[Solve problems](problems.md)**
 
     What an error means, and what to do about it.

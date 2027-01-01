@@ -35,6 +35,7 @@ nav = [
             { "Use it with Accelerate and the Trainer" = "guides/accelerate.md" },
             { "Train on several ranks" = "guides/ranks.md" },
             { "Write your own loader" = "guides/data-loading.md" },
+            { "Work with coding agents" = "guides/agents.md" },
             { "Solve problems" = "guides/problems.md" },
         ] },
         { "Work with many items" = [
