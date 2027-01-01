@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping! [How to help](https://valentincalomme.github.io/trailmix/contributing/) explains how to report a problem, set up the project and open a pull request. To read it here instead, open [docs/contributing/index.md](docs/contributing/index.md).
+Thank you for helping! [How to help](https://valentincalomme.github.io/trailmix/dev/contributing/) explains how to report a problem, set up the project and open a pull request. To read it here instead, open [docs/contributing/index.md](docs/contributing/index.md).
 
 The easiest way to start is with [mise](https://mise.jdx.dev/getting-started.html):
 

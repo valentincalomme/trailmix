@@ -24,6 +24,10 @@
 !/.config/*.toml
 !/.config/*.yml
 
+# What the documentation adds to the theme of Zensical
+!/.config/theme/
+!/.config/theme/*.html
+
 # Ruff looks for this in every folder with code, and it points to .config
 !.ruff.toml
 

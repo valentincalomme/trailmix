@@ -93,6 +93,10 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 *Decided* for prek, ty and just. A tool that others maintain is better than a script of our own.
 
+### The documentation describes the last release
+
+*Working choice*, as in slimify, where it was decided that people don't read about features that they can't install yet. The last release has the main address, and `main` is next to it in [`dev`](releasing.md#what-the-site-shows). Until 0.1.0, the last release is a trial version, because that is what `pip install trailmix` gives. The price is that a correction in the text waits for the next release.
+
 ### Every example runs
 
 *Decided.* The documentation shows files from `tests/usage`, so its code always works. The price is that the pages can't be read in full on GitHub, which doesn't include files.

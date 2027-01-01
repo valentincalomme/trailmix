@@ -97,11 +97,11 @@ The [quick start](https://valentincalomme.github.io/trailmix/start/) goes on fro
 - [Guides](https://valentincalomme.github.io/trailmix/guides/): each answers one question, such as how to use PyTorch or several ranks.
 - [Reference](https://valentincalomme.github.io/trailmix/reference/): every class, the saved state, and the guarantees.
 
-Every example in it is run by the tests.
+Every example in it is run by the tests. It describes the last release. What is new on `main` is in the [documentation of the version in development](https://valentincalomme.github.io/trailmix/dev/).
 
 ## Contributing
 
-[How to help](https://valentincalomme.github.io/trailmix/contributing/) explains how to report a problem or change something.
+[How to help](https://valentincalomme.github.io/trailmix/dev/contributing/) explains how to report a problem or change something.
 
 ## License
 
