@@ -2,7 +2,7 @@
 
 `main` is the only long-lived branch. **A release is a pull request that moves the changes into the changelog, and merging it publishes that version.** Merging any other pull request publishes nothing.
 
-1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first. If the order changed since the last release, the table above the versions needs a row for the new `ALGO_VERSION`, or a test fails.
+1. On a branch, run `just release 0.2.0`. [bump-my-version](https://callowayproject.github.io/bump-my-version/) sets the version, each entry gets the number of its pull request, and towncrier moves the files in `changes` into `CHANGELOG.md`. Read the changelog once more, and put the most important changes first. If the order changed since the last release, the table above the versions needs a row for the new `ALGO_VERSION`, or a test fails.
 2. Open a pull request called `chore: release 0.2.0`, with nothing else in it.
 3. Merge it when CI is green. A version on PyPI can be hidden, but never replaced.
 
