@@ -6,6 +6,8 @@
 
 ::: trailmix.BatchLayout
 
+::: trailmix.Remainder
+
 ::: trailmix.Segment
 
 ::: trailmix.StepItems
