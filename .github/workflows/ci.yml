@@ -39,7 +39,7 @@ jobs:
       - name: Build the documentation
         run: just docs
 
-  # A job of its own, because it runs all tests again, with the original and the slimmed wheel
+  # A job of its own, because it runs the tests again, with the original and the slimmed wheel
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 15

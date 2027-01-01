@@ -10,7 +10,7 @@ Before the first release, also remove the notes in `README.md` and `docs/start/i
 
 The `release` workflow does the rest. It runs every test, publishes to PyPI, and then makes the tag and the GitHub release. It publishes a version only if the changelog has a part about it and there is no tag for it yet. So a correction in an older part of the changelog publishes nothing.
 
-The wheel on PyPI is a smaller copy without comments, which [slimify](https://github.com/valentincalomme/slimify) makes. `just build` runs all tests with the original wheel and with that copy, so what gets published is what was tested. CI does this for every pull request too.
+The wheel on PyPI is a smaller copy without comments, which [slimify](https://github.com/valentincalomme/slimify) makes. `just build` runs the tests with the original wheel and with that copy, so what gets published is what was tested. Only the tests that start several processes are left out, because they are slow. CI does this for every pull request too.
 
 If it fails before PyPI, the version number is still free. Merge a fix, open the [release workflow](https://github.com/valentincalomme/trailmix/actions/workflows/release.yml), and press **Run workflow**. If it fails after PyPI, re-run only the failed job.
 
