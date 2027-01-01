@@ -19,7 +19,7 @@ class FeistelNetwork:
     half is one bit wider. Rounds alternate: one changes the left half from the
     right one, the next changes the right half from the left one. Each half
     keeps its own width and mask throughout, so nothing is swapped and no output
-    can leave the domain. See ``docs/odd-widths.md`` for why.
+    can leave the domain. See ``docs/contributing/odd-widths.md`` for why.
 
     Blocks are integers or ``uint64`` arrays.
     """

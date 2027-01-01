@@ -75,4 +75,4 @@ You can correct the record and continue from the checkpoint at step 15.
 - `uses` goes from an item to its steps.
 - Neither needs a log, because both are computed from the parameters of the run.
 
-Continue with [Answer lineage questions](guides/lineage.md), or read [how it works](how-it-works.md).
+Continue with [Answer lineage questions](../guides/lineage.md), or read [how it works](../guides/how-it-works.md).

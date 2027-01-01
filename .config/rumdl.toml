@@ -10,7 +10,7 @@ disable = [
 
 [per-file-ignores]
 # It only includes the real one
-"docs/benchmarks.md" = ["first-line-heading"]
+"docs/reference/benchmarks.md" = ["first-line-heading"]
 
 [no-inline-html]
 allowed-elements = [

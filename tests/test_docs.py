@@ -6,7 +6,8 @@ from pathlib import Path
 import trailmix
 
 ROOT = Path(__file__).parent.parent
-PAGES = {path: path.read_text("utf-8") for path in (ROOT / "docs").rglob("*.md")}
+DOCS = ROOT / "docs"
+PAGES = {path: path.read_text("utf-8") for path in DOCS.rglob("*.md")}
 USAGE = ROOT / "tests" / "usage"
 
 INCLUDE = re.compile(r'^\s*--8<-- "([^":]+)(?::([\w-]+))?"$', re.MULTILINE)
@@ -55,3 +56,46 @@ def test_python_code_in_the_docs_comes_from_tests() -> None:
         for block in re.findall(r"```python\n(.*?)```", text, re.DOTALL):
             for line in block.splitlines():
                 assert allowed.fullmatch(line), f"{path}: {line}"
+
+
+def test_every_output_is_shown_in_the_docs() -> None:
+    outputs = {path.relative_to(ROOT).as_posix() for path in USAGE.glob("output/*")}
+    assert outputs - {path for path, _ in includes()} == set()
+
+
+def test_every_include_is_spelled_right() -> None:
+    # Zensical shows a line with an extra space as text, without a warning.
+    for path, text in PAGES.items():
+        lines = [line for line in text.splitlines() if "--8<--" in line]
+        wrong = [ln for ln in lines if not INCLUDE.match(ln) and "`# --8<--" not in ln]
+        assert wrong == [], path
+
+
+def test_every_page_is_in_the_navigation() -> None:
+    navigation = (ROOT / "zensical.toml").read_text("utf-8")
+    listed = re.findall(r'"([\w/-]+\.md)"', navigation)
+    assert sorted(listed) == sorted(p.relative_to(DOCS).as_posix() for p in PAGES)
+
+
+def test_every_guide_is_on_the_overview() -> None:
+    overview = PAGES[DOCS / "guides" / "index.md"]
+    guides = {path.name for path in PAGES if path.parent.name == "guides"}
+    assert {name for name in guides if f"]({name})" not in overview} == {"index.md"}
+
+
+def test_every_link_between_pages_works() -> None:
+    for path, text in PAGES.items():
+        for target in re.findall(r"\]\((?!https?:|#)([^)#]+)", text):
+            assert (path.parent / target).is_file(), f"{path}: {target}"
+
+
+def test_every_command_in_the_docs_is_in_the_justfile() -> None:
+    recipes = re.findall(
+        r"^([\w-]+)[^\n]*:(?!=)", (ROOT / "justfile").read_text("utf-8"), re.MULTILINE
+    )
+    pages = [*PAGES.values(), (ROOT / "CONTRIBUTING.md").read_text("utf-8")]
+    used = {
+        name for text in pages for name in re.findall(r"(?m)(?:^|`)just ([\w-]+)", text)
+    }
+    assert used, "no page names a command"
+    assert used <= set(recipes)

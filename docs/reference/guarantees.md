@@ -33,9 +33,9 @@ The current version is 1. Any change of the order gets a new number, so a newer 
 The order is pseudorandom: each seed and epoch gives one fixed order.
 
 - **Up to 1,024 items**, the order is a Fisher-Yates shuffle in memory.
-- **Above 1,024 items**, it comes from a Feistel network. With the default of 8 rounds, [tests](../benchmarks.md#randomness) found patterns in such a network at 128 items and none from 200 items up, so the limit leaves a margin. Fewer rounds are faster and less random.
+- **Above 1,024 items**, it comes from a Feistel network. With the default of 8 rounds, [tests](benchmarks.md#randomness) found patterns in such a network at 128 items and none from 200 items up, so the limit leaves a margin. Fewer rounds are faster and less random.
 
-If `n` is a power of two above 1,024, only half of all orderings can occur. [Odd bit widths](../odd-widths.md#known-limit) explains why.
+If `n` is a power of two above 1,024, only half of all orderings can occur. [Odd bit widths](../contributing/odd-widths.md#known-limit) explains why.
 
 ## Speed
 
@@ -44,7 +44,7 @@ If `n` is a power of two above 1,024, only half of all orderings can occur. [Odd
 - **There is almost no wait and almost no memory.** At 100 million items, `LineageBatchSampler` used about 1 MB and gave its first batch after 2 milliseconds. PyTorch's `RandomSampler` used 4.8 GB and needed almost 5 seconds.
 - **Lineage lookups are fast.** Finding all uses of one item over 100 epochs took 1.5 milliseconds.
 
-[Benchmarks](../benchmarks.md) has all results and the machine they were measured on.
+[Benchmarks](benchmarks.md) has all results and the machine they were measured on.
 
 ## What lineage does not cover
 

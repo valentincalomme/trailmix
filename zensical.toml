@@ -6,54 +6,89 @@ site_name = "trailmix"
 site_description = "Ask which items your model saw at any training step, and when it saw a given item."
 strict = true
 
-# Add this once the site is published:
-# site_url = "https://valentincalomme.github.io/trailmix/"
+site_url = "https://valentincalomme.github.io/trailmix/"
 repo_url = "https://github.com/valentincalomme/trailmix"
 repo_name = "valentincalomme/trailmix"
+edit_uri = "edit/main/docs/"
+copyright = "MIT licensed"
+extra_css = ["assets/extra.css"]
 
 # Snippets are read from here, so the preview must follow them too.
 watch = ["tests/usage", "benchmarks"]
 
+# Each part is a tab, and its index.md is the page behind the name of the tab.
 nav = [
     { "Home" = "index.md" },
-    { "Quick start" = "quick-start.md" },
-    { "Tutorial" = "tutorial.md" },
-    { "Guides" = [
-        { "Answer lineage questions" = "guides/lineage.md" },
-        { "Save and resume" = "guides/resuming.md" },
-        { "Train on several ranks" = "guides/ranks.md" },
-        { "Use it with PyTorch" = "guides/pytorch.md" },
-        { "Use it with Hugging Face" = "guides/hugging-face.md" },
-        { "Look up many items with NumPy" = "guides/numpy.md" },
-        { "Look ahead" = "guides/look-ahead.md" },
-        { "Write your own loader" = "guides/data-loading.md" },
+    { "Get started" = [
+        "start/index.md",
+        { "Find the record behind a loss spike" = "start/tutorial.md" },
     ] },
-    { "Cookbook" = "cookbook.md" },
+    { "Guides" = [
+        "guides/index.md",
+        { "Ask about a run" = [
+            { "Answer lineage questions" = "guides/lineage.md" },
+            { "Save and resume" = "guides/resuming.md" },
+        ] },
+        { "Train with it" = [
+            { "Use it with PyTorch" = "guides/pytorch.md" },
+            { "Use it with Hugging Face" = "guides/hugging-face.md" },
+            { "Train on several ranks" = "guides/ranks.md" },
+            { "Write your own loader" = "guides/data-loading.md" },
+            { "Solve problems" = "guides/problems.md" },
+        ] },
+        { "Work with many items" = [
+            { "Look up many items with NumPy" = "guides/numpy.md" },
+            { "Look ahead" = "guides/look-ahead.md" },
+            { "Use the order on its own" = "guides/cookbook.md" },
+        ] },
+        { "Understand it" = [
+            { "Why compute the order?" = "guides/why.md" },
+            { "How it works" = "guides/how-it-works.md" },
+            { "Related work" = "guides/related-work.md" },
+        ] },
+    ] },
     { "Reference" = [
-        { "Overview" = "reference/index.md" },
+        "reference/index.md",
         { "Training runs and lineage" = "reference/lineage.md" },
         { "Permutations" = "reference/permutations.md" },
         { "PyTorch" = "reference/torch.md" },
         { "Saved state" = "reference/state.md" },
         { "Guarantees and limits" = "reference/guarantees.md" },
+        { "Benchmarks" = "reference/benchmarks.md" },
     ] },
-    { "Background" = [
-        { "Why compute the order?" = "why.md" },
-        { "How it works" = "how-it-works.md" },
-        { "Steps, ranks and resuming" = "steps-and-ranks.md" },
-        { "Odd bit widths" = "odd-widths.md" },
-        { "Benchmarks" = "benchmarks.md" },
-        { "Related work" = "related-work.md" },
+    { "Contribute" = [
+        "contributing/index.md",
+        { "Design decisions" = "contributing/decisions.md" },
+        { "Steps, ranks and resuming" = "contributing/steps-and-ranks.md" },
+        { "Odd bit widths" = "contributing/odd-widths.md" },
     ] },
 ]
+
+[project.extra]
+generator = false # Leaves out "Made with Zensical" in the footer
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/valentincalomme/trailmix"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/python"
+link = "https://pypi.org/project/trailmix/"
 
 [project.theme]
 language = "en"
 features = [
+    "content.action.edit",
     "content.code.copy",
     "content.tabs.link",
     "navigation.footer",
+    "navigation.indexes",
+    "navigation.instant",
+    "navigation.instant.progress",
+    "navigation.path",
     "navigation.sections",
+    "navigation.tabs",
+    "navigation.tabs.sticky",
     "navigation.top",
     "navigation.tracking",
     "search.highlight",
@@ -62,6 +97,7 @@ features = [
 
 [project.theme.icon]
 logo = "lucide/shuffle"
+repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme)"
@@ -71,12 +107,16 @@ toggle.name = "Switch to light mode"
 [[project.theme.palette]]
 media = "(prefers-color-scheme: light)"
 scheme = "default"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/sun"
 toggle.name = "Switch to dark mode"
 
 [[project.theme.palette]]
 media = "(prefers-color-scheme: dark)"
 scheme = "slate"
+primary = "custom"
+accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
 

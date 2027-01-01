@@ -4,6 +4,7 @@ extend = "../.ruff.toml"
 [lint.per-file-ignores]
 # The documentation shows these examples, and they are written for people who read them there
 "test_loss_spike.py" = ["float-equality-comparison"] # Rounded first, so that is reliable
+"test_problems.py" = ["import-outside-top-level"] # The other examples don't need PyTorch
 "test_pytorch.py" = [
     "commented-out-code", # What to write instead in a real training script
     "manual-loop-counter", # The step goes on over all epochs, which the first one can't show

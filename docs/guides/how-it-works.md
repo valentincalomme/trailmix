@@ -39,7 +39,7 @@ The permutation gives the item at a position. A training run adds the arithmetic
 2. The batch size, the number of ranks and the rank give the positions.
 3. The permutation of that epoch gives the items.
 
-`when` follows the same path backwards. [Steps, ranks and resuming](steps-and-ranks.md) describes the arithmetic, and [Odd bit widths](odd-widths.md) one detail of the network.
+`when` follows the same path backwards. [Steps, ranks and resuming](../contributing/steps-and-ranks.md) describes the arithmetic, and [Odd bit widths](../contributing/odd-widths.md) one detail of the network.
 
 ## Sources
 
