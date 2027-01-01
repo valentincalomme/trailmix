@@ -1,0 +1,14 @@
+# The places with the version, which `just release` changes. Paths start in this folder.
+[tool.bumpversion]
+parse = '(?P<major>\d+)\.(?P<minor>\d+)\.(?P<patch>\d+)(rc(?P<rc>\d+))?'
+serialize = ["{major}.{minor}.{patch}rc{rc}", "{major}.{minor}.{patch}"]
+allow_dirty = true
+
+[tool.bumpversion.parts.rc]
+optional_value = "none" # A version without rc
+
+[[tool.bumpversion.files]]
+filename = "../pyproject.toml"
+# With `key_path`, it also changes the same number in the version of a dependency
+search = "\nversion = \"{current_version}\""
+replace = "\nversion = \"{new_version}\""

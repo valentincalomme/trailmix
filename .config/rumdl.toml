@@ -9,6 +9,10 @@ disable = [
 ]
 
 [per-file-ignores]
+# Towncrier writes it, with two blank lines between versions
+"CHANGELOG.md" = ["no-multiple-blanks"]
+# An entry is one sentence without a heading
+"changes/*.md" = ["first-line-heading"]
 # It only includes the real one
 "docs/reference/benchmarks.md" = ["first-line-heading"]
 

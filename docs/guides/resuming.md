@@ -90,4 +90,4 @@ A state saved with another version of the order gives:
 --8<-- "tests/usage/output/other_version.txt"
 ```
 
-Install the version of trailmix that saved the state. [Guarantees and limits](../reference/guarantees.md#the-order-across-versions) explains the version number.
+Install the version of trailmix that saved the state. [Guarantees and limits](../reference/guarantees.md#the-order-across-versions) explains the version number. The table at the top of the [changelog](https://github.com/valentincalomme/trailmix/blob/main/CHANGELOG.md) lists the versions of the package for each order.
