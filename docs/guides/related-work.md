@@ -56,7 +56,7 @@ TensorFlow's source has the same block-size line. It was read, not run.
 
 - [dchest/perm](https://github.com/dchest/perm) for Go: a 4-round Feistel network with forward and inverse lookup.
 - [kpermute](https://github.com/Eignex/kpermute) for Kotlin: shuffles large ranges and obfuscates IDs.
-- [Constant time stateless shuffling](https://www.ea.com/seed/news/constant-time-stateless-shuffling) by EA SEED (2023): the same idea for graphics, including the inverse.
+- [Constant time stateless shuffling and grouping](https://careers.ea.com/seed/news/constant-time-stateless-shuffling) by EA SEED (2023): the same idea for graphics, including the inverse.
 
 ## Why the PyTorch default uses memory
 
