@@ -4,14 +4,17 @@ on:
     branches: [main]
   pull_request:
 
+  # A release runs these checks too
+  workflow_call:
+
 permissions:
   contents: read
 
 # A new commit on main or in a pull request stops the run of the one before it, because
-# only a few macOS jobs can run at the same time.
+# only a few macOS jobs can run at the same time. Nothing stops the run of a release.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow != 'release' }}
 
 jobs:
   qa:
