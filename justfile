@@ -105,6 +105,11 @@ check-message file:
 test *args:
     uv run {{ loaders }} {{ pytest }} {{ if args == "" { "--cov" } else { "" } }} {{ args }}
 
+# Run the property tests with thousands of new examples
+[group("test")]
+explore:
+    uv run {{ loaders }} {{ pytest }} --hypothesis-profile=explore tests/properties
+
 # Run the tests on one Python version, such as 3.14, without and with NumPy
 [group("test")]
 test-on python *args:
