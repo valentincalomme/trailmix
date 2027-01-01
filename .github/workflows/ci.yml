@@ -39,7 +39,14 @@ jobs:
       - name: Build the documentation
         run: just docs
 
-      - name: Build the package
+  # A job of its own, because it runs the tests again, with the original and the slimmed wheel
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Build the package and test the wheel
         run: just build
 
   test:
@@ -93,7 +100,7 @@ jobs:
   passed:
     name: ci passed
     if: always()
-    needs: [qa, test, dependencies]
+    needs: [qa, package, test, dependencies]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
