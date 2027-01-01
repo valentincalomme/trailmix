@@ -1,53 +1,102 @@
+---
+title: trailmix
+hide:
+  - navigation
+  - toc
+  - path
+---
+
+<div class="hero" markdown>
+
 # trailmix
 
-trailmix is a Python package for the order of training data. **Ask which items your model saw at any training step, and when it saw a given item.** The answers are computed from a few integers, without a log and without a stored list of indices.
+**Know what your model saw, and when.** Ask which items were used at any training step, and at which steps an item was used. The answers are computed, without a log.
 
-## The problem
+[Get started](start/index.md){ .md-button .md-button--primary }
+[Guides](guides/index.md){ .md-button }
 
-The loss jumps at step 48,213. Which records were in that batch?
+</div>
 
-A customer asks for their data to be removed. Which checkpoints were trained on it?
+The loss jumps at step 48,213. Which records were in that batch? Someone asks for their data to be removed. Which checkpoints were trained on it?
 
-With an ordinary shuffle you can only answer these questions if you logged every index, or if you replay the whole sampler. This package computes the order of the data instead of storing it. Any step can be looked up directly, and so can any item.
-
-## The shortest example
+With an ordinary shuffle, you can only answer if you logged every index, or replay the whole sampler. trailmix computes the order of the data instead of storing it, so any step can be looked up directly:
 
 ```python
 --8<-- "tests/usage/test_quick_start.py:imports"
 --8<-- "tests/usage/test_quick_start.py:locate"
 ```
 
-The same run also answers the opposite question:
+And so can any item:
 
 ```python
 --8<-- "tests/usage/test_quick_start.py:when"
 ```
 
-## What you get
+## What it does
 
-- **Lineage in both directions.** From a step to its items, and from an item to its steps, for every epoch and rank.
-- **Every item once per epoch.** Each epoch has its own order and contains each item exactly once.
-- **Exact resuming.** The state is a small dictionary that fits in JSON. A run can continue with another batch size or number of ranks, and earlier steps keep their lineage.
-- **Memory that does not grow with the dataset.** For 100 million items, PyTorch's `RandomSampler` used 4.8 GB and the sampler of this package about 1 MB, in [our benchmark](benchmarks.md#memory). The package keeps only a few integers. Datasets of up to 1,024 items are an exception: those are shuffled in memory.
-- **Adapters where you need them.** A batch sampler for PyTorch, which also works with Hugging Face datasets, and fast lookups with NumPy. The core has no required dependencies.
+<div class="grid cards" markdown>
 
-## Where to go next
+- :lucide-arrow-left-right:{ .lg .middle } **Looks up both ways**
 
-| You want to | Read |
-|---|---|
-| Try it in five minutes | [Quick start](quick-start.md) |
-| See it solve a real problem, step by step | [Tutorial: find the record behind a loss spike](tutorial.md) |
-| Look up batches, items and checkpoints | [Answer lineage questions](guides/lineage.md) |
-| Continue a run after a restart | [Save and resume](guides/resuming.md) |
-| Train with PyTorch | [Use it with PyTorch](guides/pytorch.md) |
-| Fetch data before it is needed | [Look ahead](guides/look-ahead.md) |
-| Use it outside machine learning | [Cookbook](cookbook.md) |
-| Know what is promised and what is not | [Guarantees and limits](reference/guarantees.md) |
+    ---
 
-## Prior art
+    From a step to its items, and from an item to its steps, for every epoch and rank.
 
-The technique is not new. It is a Feistel network with cycle-walking, which comes from the format-preserving encryption literature. It already ships in TensorFlow, in Google's [Grain](https://github.com/google/grain), in [dchest/perm](https://github.com/dchest/perm) for Go, and in the Python packages [pygfc](https://github.com/maxmouchet/gfc), [feistpy](https://github.com/jnordberg/feistpy) and [GuideLoom](https://github.com/guidelabs/guideloom). This package is that technique with a focus on lineage. [Related work](related-work.md) compares them.
+    [Answer lineage questions](guides/lineage.md)
 
-!!! note "Not released yet"
+- :lucide-save:{ .lg .middle } **Resumes exactly**
 
-    The package is not on PyPI yet. The order has a version number, so a later version cannot change it unnoticed. See [Guarantees and limits](reference/guarantees.md#the-order-across-versions).
+    ---
+
+    The state is a small dictionary that fits in JSON. A run can continue with another batch size or number of ranks, and earlier steps keep their lineage.
+
+    [Save and resume](guides/resuming.md)
+
+- :lucide-memory-stick:{ .lg .middle } **Stores no list**
+
+    ---
+
+    For 100 million items, PyTorch's `RandomSampler` used 4.8 GB in our benchmark, and the sampler of this package about 1 MB.
+
+    [See the benchmarks](reference/benchmarks.md#memory)
+
+- :lucide-flame:{ .lg .middle } **Works with PyTorch**
+
+    ---
+
+    A batch sampler gives the batches of a run to a `DataLoader`, on one device or on many. Hugging Face datasets work too.
+
+    [Use it with PyTorch](guides/pytorch.md)
+
+- :lucide-telescope:{ .lg .middle } **Knows what comes next**
+
+    ---
+
+    Fetch files before the training loop needs them, because the order of the whole run is known from the start.
+
+    [Look ahead](guides/look-ahead.md)
+
+- :lucide-package:{ .lg .middle } **Needs nothing else**
+
+    ---
+
+    The core has no dependencies. NumPy and PyTorch are extras.
+
+    [Install it](start/index.md#install)
+
+</div>
+
+## Where to start
+
+- **New here?** The [quick start](start/index.md) takes a few minutes. The [tutorial](start/tutorial.md) finds one faulty record in a training run.
+- **Something to do?** Each [guide](guides/index.md) answers one question.
+- **Looking something up?** The [reference](reference/index.md) has every class, and says [what is promised and what is not](reference/guarantees.md).
+- **Want to help?** [Contributing](contributing/index.md) explains how to report a problem or change something.
+
+## A known technique
+
+The order comes from a Feistel network with cycle-walking, a technique from the literature on format-preserving encryption. It already ships in TensorFlow, in Google's [Grain](https://github.com/google/grain), in [dchest/perm](https://github.com/dchest/perm) for Go, and in the Python packages [pygfc](https://github.com/maxmouchet/gfc), [feistpy](https://github.com/jnordberg/feistpy) and [GuideLoom](https://github.com/guidelabs/guideloom). trailmix is that technique with a focus on lineage. [Related work](guides/related-work.md) compares them.
+
+## Every example runs
+
+The code on this site is kept in `tests/usage`, and included when the site is built. The test suite runs it, so an example that stops working fails a test.

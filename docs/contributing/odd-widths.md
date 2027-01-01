@@ -1,10 +1,10 @@
-# Decision: odd bit widths
+# Odd bit widths
 
-**Decision:** use the exact bit width. When it is odd, one half is one bit wider than the other, and rounds alternate between changing the left and the right half, each with its own mask. This is the approach of [`dchest/perm`](https://github.com/dchest/perm).
+The network uses the exact bit width. When it is odd, one half is one bit wider than the other, and rounds alternate between changing the left and the right half, each with its own mask. This is the approach of [`dchest/perm`](https://github.com/dchest/perm).
 
 ## The problem
 
-This decision matters for more than 1,024 items. Smaller datasets are [shuffled in memory](how-it-works.md#small-datasets) and do not use the network.
+This decision matters for more than 1,024 items. Smaller datasets are [shuffled in memory](../guides/how-it-works.md#small-datasets) and do not use the network.
 
 A Feistel network splits a block into two halves. If `n - 1` needs an odd number of bits, the halves cannot be equal.
 

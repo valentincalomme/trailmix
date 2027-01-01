@@ -1,6 +1,6 @@
-# Decision: steps, ranks and resuming
+# Steps, ranks and resuming
 
-**Decision:** a step is one batch on every rank. Ranks take turns through the positions of the epoch, and a run remembers every batch size and number of ranks it was trained with.
+A step is one batch on every rank. Ranks take turns through the positions of the epoch, and a run remembers every batch size and number of ranks it was trained with.
 
 ## Division over ranks
 

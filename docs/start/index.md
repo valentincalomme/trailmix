@@ -1,27 +1,27 @@
 # Quick start
 
-## Install
+You describe a training run, train with its batches, and can then ask what happened at any step.
 
-The package needs Python 3.11 or newer. It is not on PyPI yet, so install it from a copy of the source:
+## Install
 
 === "uv"
 
-    ```shell
-    uv add ./trailmix
+    ```sh
+    uv add trailmix
     ```
 
 === "pip"
 
-    ```shell
-    pip install ./trailmix
+    ```sh
+    pip install trailmix
     ```
 
-The core has no dependencies. Two extras add more:
+The package needs Python 3.11 or newer. The core has no dependencies. Two extras add more:
 
 | Extra | Adds |
 |---|---|
-| `trailmix[numpy]` | [Fast lookups of many items](guides/numpy.md) and [look-ahead](guides/look-ahead.md) |
-| `trailmix[torch]` | The same, and [a batch sampler for PyTorch](guides/pytorch.md) |
+| `trailmix[numpy]` | [Fast lookups of many items](../guides/numpy.md) and [look-ahead](../guides/look-ahead.md) |
+| `trailmix[torch]` | The same, and [a batch sampler for PyTorch](../guides/pytorch.md) |
 
 ## Describe the run
 
@@ -42,7 +42,7 @@ An item is a number from 0 to `n - 1`, the index of a record in your dataset. St
 --8<-- "tests/usage/test_quick_start.py:when"
 ```
 
-`when` returns a tuple, because an item can be used [more than once or not at all](guides/ranks.md#when-the-items-do-not-divide-equally) in an epoch if the items do not divide equally over the ranks.
+`when` returns a tuple, because an item can be used [more than once or not at all](../guides/ranks.md#when-the-items-do-not-divide-equally) in an epoch if the items do not divide equally over the ranks.
 
 ## Ask what a checkpoint has seen
 
@@ -65,6 +65,6 @@ The dataset must be able to return a record by its index, as a list, an Arrow ta
 ## Next
 
 - [Tutorial](tutorial.md): the same steps on a small model with a faulty record.
-- [Save and resume](guides/resuming.md): continue after a restart without changing the order.
-- [Use it with PyTorch](guides/pytorch.md): connect a run to a `DataLoader`.
-- [Train on several ranks](guides/ranks.md): distributed training.
+- [Save and resume](../guides/resuming.md): continue after a restart without changing the order.
+- [Use it with PyTorch](../guides/pytorch.md): connect a run to a `DataLoader`.
+- [Train on several ranks](../guides/ranks.md): distributed training.

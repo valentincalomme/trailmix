@@ -1,0 +1,38 @@
+/* The blue of slimify, fiche and bmac, for buttons, links and the active page */
+:root > * {
+  --md-primary-fg-color: #0062c4;
+  --md-primary-fg-color--light: #0080f0;
+  --md-primary-fg-color--dark: #00479b;
+  --md-accent-fg-color: #0062c4;
+  --md-typeset-a-color: #0062c4;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-accent-fg-color: #4db5ff;
+  --md-typeset-a-color: #4db5ff;
+}
+
+/* The top of the home page */
+.hero {
+  margin: 1rem auto 2rem;
+  max-width: 36rem;
+  text-align: center;
+}
+
+.md-typeset .hero h1 {
+  font-size: 2.4rem;
+  margin: 0.5rem 0;
+}
+
+.hero .headerlink {
+  display: none;
+}
+
+.hero .md-button {
+  margin: 0.25rem;
+}
+
+/* Error messages are one long line */
+.language-text pre > code {
+  white-space: pre-wrap;
+}

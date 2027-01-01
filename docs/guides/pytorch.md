@@ -4,14 +4,14 @@
 
 === "uv"
 
-    ```shell
-    uv add "./trailmix[torch]"
+    ```sh
+    uv add "trailmix[torch]"
     ```
 
 === "pip"
 
-    ```shell
-    pip install "./trailmix[torch]"
+    ```sh
+    pip install "trailmix[torch]"
     ```
 
 All examples on this page start with these imports. `dataset` is any dataset that returns a record by its index, here one of 1,000 records.
