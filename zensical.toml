@@ -84,6 +84,8 @@ link = "https://pypi.org/project/trailmix/"
 [project.theme]
 custom_dir = ".config/theme"
 language = "en"
+logo = "assets/logo.png"
+favicon = "assets/logo.png"
 features = [
     "content.action.edit",
     "content.code.copy",
@@ -103,7 +105,6 @@ features = [
 ]
 
 [project.theme.icon]
-logo = "lucide/shuffle"
 repo = "fontawesome/brands/github"
 
 [[project.theme.palette]]

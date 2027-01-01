@@ -1,5 +1,7 @@
 # trailmix
 
+<img src="https://valentincalomme.github.io/trailmix/dev/assets/logo.png" alt="Logo of trailmix: a machine that mixes shapes and packs them in boxes" width="180">
+
 [![Version](https://img.shields.io/github/v/release/valentincalomme/trailmix?include_prereleases&label=version)](https://pypi.org/project/trailmix/#history)
 [![Python versions](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2Fvalentincalomme%2Ftrailmix%2Fmain%2Fpyproject.toml)](https://github.com/valentincalomme/trailmix/blob/main/pyproject.toml)
 [![Status](https://img.shields.io/pypi/status/trailmix)](https://pypi.org/project/trailmix/)
