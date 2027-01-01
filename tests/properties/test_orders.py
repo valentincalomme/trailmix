@@ -4,7 +4,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from trailmix import PermutationStream, SeekablePermutation
+from trailmix import EpochPermutations, SeekablePermutation
 
 KEYS = st.integers(0, 2**64 - 1)
 """All values of a seed or an epoch."""
@@ -27,17 +27,18 @@ def test_lookups_undo_each_other_up_to_the_largest_size(
     permutation = SeekablePermutation(n, seed)
     i = data.draw(st.integers(0, n - 1))
     assert 0 <= permutation.at(i) < n
-    assert permutation.index_of(permutation.at(i)) == i
-    assert permutation.at(permutation.index_of(i)) == i
+    assert permutation.position_of(permutation.at(i)) == i
+    assert permutation.at(permutation.position_of(i)) == i
 
 
 @given(n=st.integers(1, 50), start=st.integers(0, 10**12), seed=KEYS)
 def test_a_stream_gives_the_items_of_the_lookups(n: int, start: int, seed: int) -> None:
     """Wherever it starts, it goes on through the end of the epoch."""
-    permutations = PermutationStream(n, seed)
-    stream = permutations.stream(start_step=start)
+    permutations = EpochPermutations(n, seed)
+    stream = permutations.stream(start_item=start)
     for step in range(start, start + 2 * n):
-        assert (stream.step, stream.epoch, stream.position) == (step, *divmod(step, n))
+        place = (stream.items_done, stream.epoch, stream.position)
+        assert place == (step, *divmod(step, n))
         assert next(stream) == permutations.at(*divmod(step, n)), f"{step=}"
 
 
@@ -47,7 +48,7 @@ def test_a_schedule_gives_the_items_of_the_stream(
 ) -> None:
     """Looking ahead gives what comes, over any number of epochs."""
     pytest.importorskip("numpy")
-    permutations = PermutationStream(n, seed=9)
+    permutations = EpochPermutations(n, seed=9)
     stream = permutations.stream(start)
     expected = [next(stream) for _ in range(count)]
     assert permutations.schedule(start, count).tolist() == expected

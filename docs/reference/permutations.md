@@ -2,8 +2,8 @@
 
 ::: trailmix.SeekablePermutation
 
-::: trailmix.PermutationStream
+::: trailmix.EpochPermutations
 
-::: trailmix.IndexStream
+::: trailmix.ItemStream
 
 ::: trailmix.ALGO_VERSION

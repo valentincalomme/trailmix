@@ -3,7 +3,7 @@
 from itertools import islice
 
 # --8<-- [start:imports]
-from trailmix import PermutationStream, SeekablePermutation
+from trailmix import EpochPermutations, SeekablePermutation
 
 # --8<-- [end:imports]
 
@@ -13,7 +13,7 @@ def test_lookup_in_both_directions() -> None:
     permutation = SeekablePermutation(n=1_000_000, seed=2026)
 
     assert permutation.at(1) == 985180
-    assert permutation.index_of(985180) == 1
+    assert permutation.position_of(985180) == 1
     # --8<-- [end:both_directions]
 
 
@@ -31,7 +31,7 @@ def test_sample_without_replacement() -> None:
 
     # --8<-- [start:was_selected]
     def was_selected(record: int, sample_size: int) -> bool:
-        return population.index_of(record) < sample_size
+        return population.position_of(record) < sample_size
 
     assert was_selected(930732, sample_size=5)
     assert not was_selected(930733, sample_size=5)
@@ -43,7 +43,7 @@ def test_ticket_numbers() -> None:
     tickets = SeekablePermutation(n=100_000, seed=7)
 
     assert [tickets.at(serial) for serial in (1, 2, 3)] == [57582, 74834, 94077]
-    assert tickets.index_of(57582) == 1
+    assert tickets.position_of(57582) == 1
     # --8<-- [end:ticket_numbers]
 
 
@@ -65,7 +65,7 @@ def test_cross_validation_folds() -> None:
     order = SeekablePermutation(n=1000, seed=42)
 
     def fold_of(record: int, folds: int = 5) -> int:
-        return order.index_of(record) % folds
+        return order.position_of(record) % folds
 
     sizes = [0] * 5
     for record in range(1000):
@@ -76,7 +76,7 @@ def test_cross_validation_folds() -> None:
 
 def test_a_new_order_for_every_epoch() -> None:
     # --8<-- [start:epochs]
-    permutations = PermutationStream(n=1000, seed=42)
+    permutations = EpochPermutations(n=1000, seed=42)
 
     first = [permutations.at(epoch=0, position=k) for k in range(1000)]
     second = [permutations.at(epoch=1, position=k) for k in range(1000)]
@@ -88,9 +88,9 @@ def test_a_new_order_for_every_epoch() -> None:
 
 def test_start_anywhere_in_a_huge_order() -> None:
     # --8<-- [start:huge]
-    permutations = PermutationStream(n=1_000_000_000, seed=1234)
+    permutations = EpochPermutations(n=1_000_000_000, seed=1234)
 
-    items = permutations.stream(start_step=3_000_000_000)
+    items = permutations.stream(start_item=3_000_000_000)
 
     assert items.epoch == 3
     assert list(islice(items, 2)) == [107446894, 258903297]

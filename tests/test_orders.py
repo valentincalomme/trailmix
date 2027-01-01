@@ -5,7 +5,7 @@ from itertools import islice, permutations, product
 
 import pytest
 
-from trailmix import ALGO_VERSION, PermutationStream, SeekablePermutation
+from trailmix import ALGO_VERSION, EpochPermutations, SeekablePermutation
 from trailmix._core import MAX_TABLE
 from trailmix._feistel import FeistelNetwork
 from trailmix._rounds import random_words
@@ -25,7 +25,7 @@ class TestEveryItem:
     @pytest.mark.parametrize("seed", [0, 1, 42, pytest.param(2**64 - 1, id="largest")])
     def test_appears_exactly_once_in_an_epoch(self, n: int, seed: int) -> None:
         """A model that misses items, or sees some twice, is trained on other data."""
-        stream = PermutationStream(n, seed)
+        stream = EpochPermutations(n, seed)
         for epoch in range(3):
             items = [stream.at(epoch, position) for position in range(n)]
             assert sorted(items) == list(range(n)), f"{epoch=}"
@@ -33,7 +33,7 @@ class TestEveryItem:
     @pytest.mark.parametrize("n", [1, 2, 3, 4, 5, 9, 31, 32, 33, 1000, 1009, 2049])
     def test_can_be_found_again(self, n: int) -> None:
         """The two lookups undo each other, in both directions."""
-        stream = PermutationStream(n, seed=7)
+        stream = EpochPermutations(n, seed=7)
         for epoch, i in product(range(3), range(n)):
             assert stream.position_of(epoch, stream.at(epoch, i)) == i
             assert stream.at(epoch, stream.position_of(epoch, i)) == i
@@ -77,7 +77,7 @@ class TestParameters:
 
     def test_give_each_epoch_its_own_permutation(self) -> None:
         """A stream of all epochs is a family of single permutations."""
-        stream = PermutationStream(50, seed=3, rounds=6)
+        stream = EpochPermutations(50, seed=3, rounds=6)
         assert stream.permutation(4) == SeekablePermutation(50, 3, 4, rounds=6)
 
 
@@ -158,12 +158,12 @@ class TestStability:
         self, n: int, seed: int, epoch: int, items: list[int]
     ) -> None:
         """The first items of an order stand for the rest of it."""
-        stream = PermutationStream(n, seed, rounds=8)
+        stream = EpochPermutations(n, seed, rounds=8)
         assert [stream.at(epoch, i) for i in range(len(items))] == items
 
     def test_keeps_the_default_number_of_rounds(self) -> None:
         """Another default would change the order of everyone who didn't choose one."""
-        assert PermutationStream(10, seed=42).rounds == 8
+        assert EpochPermutations(10, seed=42).rounds == 8
 
 
 class TestStream:
@@ -172,7 +172,7 @@ class TestStream:
     def test_has_a_new_order_in_each_epoch(self) -> None:
         """Repeating the first order would go unnoticed, because every item is there."""
         n = 100
-        stream = PermutationStream(n, seed=1).stream()
+        stream = EpochPermutations(n, seed=1).stream()
         epochs = [tuple(islice(stream, n)) for _ in range(5)]
         assert all(sorted(epoch) == list(range(n)) for epoch in epochs)
         assert len(set(epochs)) == 5, "two epochs have the same order"
@@ -180,20 +180,20 @@ class TestStream:
     @pytest.mark.parametrize("stop", [0, 1, 9, 10, 11, 25])
     def test_continues_from_the_step_where_another_stopped(self, stop: int) -> None:
         """The step is all there is to remember, also around the end of an epoch."""
-        permutations = PermutationStream(10, seed=5)
+        permutations = EpochPermutations(10, seed=5)
         first = permutations.stream()
         before = list(islice(first, stop))
-        after = list(islice(permutations.stream(first.step), 40 - stop))
+        after = list(islice(permutations.stream(first.items_done), 40 - stop))
         assert before + after == list(islice(permutations.stream(), 40))
 
     def test_does_not_affect_another_one(self) -> None:
         """They share the permutations, but not the step."""
-        permutations = PermutationStream(10, seed=5)
+        permutations = EpochPermutations(10, seed=5)
         one, other = permutations.stream(), permutations.stream()
         next(one)
-        assert (one.step, other.step) == (1, 0)
+        assert (one.items_done, other.items_done) == (1, 0)
 
     def test_cannot_start_before_the_first_item(self) -> None:
         """A negative step would otherwise count from the end."""
-        with pytest.raises(ValueError, match="start_step must not be negative"):
-            PermutationStream(10, seed=5).stream(-1)
+        with pytest.raises(ValueError, match="start_item must not be negative"):
+            EpochPermutations(10, seed=5).stream(-1)

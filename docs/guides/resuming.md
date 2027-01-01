@@ -20,7 +20,7 @@ Here `checkpoint` is a `pathlib.Path`.
 
 ## Resume
 
-Describe the run again and load the state. The next batch is the one that would have come without the interruption:
+Describe the run again, load the state, and start the stream at the saved step. The next batch is the one that would have come without the interruption:
 
 ```python
 --8<-- "tests/usage/test_resuming.py:resume"
@@ -48,7 +48,7 @@ Describe the run as it should be from now on, and load the old state. The run re
 --8<-- "tests/usage/test_resuming.py:other_layout"
 ```
 
-Use `stream.run` for lineage after loading. The `new_run` object does not know the steps before the change.
+`load_state_dict` returns a new run and leaves the one you described as it was, so keep using the returned one. Only that one knows the steps before the change.
 
 The rest of the epoch is divided in the new way. No item is skipped or repeated because of the change, so each item still has exactly one use in this epoch that is not padding:
 

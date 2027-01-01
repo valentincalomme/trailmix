@@ -8,7 +8,7 @@ import pytest
 
 from trailmix import (
     BatchLayout,
-    PermutationStream,
+    EpochPermutations,
     SeekablePermutation,
     TrainingRun,
 )
@@ -22,7 +22,7 @@ class TestMistakes:
         with pytest.raises(ValueError, match="rounds must be even and at least 4"):
             SeekablePermutation(100, 0, rounds=rounds)
         with pytest.raises(ValueError, match="rounds must be even and at least 4"):
-            PermutationStream(100, 0, rounds=rounds)
+            EpochPermutations(100, 0, rounds=rounds)
 
     @pytest.mark.parametrize(
         ("n", "seed", "epoch", "name"),
@@ -56,7 +56,7 @@ class TestMistakes:
         with pytest.raises(IndexError, match="position must be in"):
             permutation.at(value)
         with pytest.raises(ValueError, match="item must be in"):
-            permutation.index_of(value)
+            permutation.position_of(value)
 
     def test_a_policy_in_the_place_of_drop_last(self) -> None:
         """Any text counts as true, so this would drop items without a warning."""
@@ -72,7 +72,7 @@ class TestObjects:
         ("made", "error"),
         [
             (SeekablePermutation(10, 0), FrozenInstanceError),
-            (PermutationStream(10, 0), AttributeError),
+            (EpochPermutations(10, 0), AttributeError),
         ],
         ids=["permutation", "stream"],
     )
@@ -84,7 +84,7 @@ class TestObjects:
         "make",
         [
             pytest.param(lambda seed: SeekablePermutation(50, seed), id="permutation"),
-            pytest.param(lambda seed: PermutationStream(50, seed), id="stream"),
+            pytest.param(lambda seed: EpochPermutations(50, seed), id="stream"),
             pytest.param(lambda seed: TrainingRun(50, seed, batch_size=4), id="run"),
         ],
     )
@@ -98,8 +98,8 @@ class TestObjects:
         assert repr(SeekablePermutation(50, 3)) == (
             "SeekablePermutation(n=50, seed=3, epoch=0, rounds=8)"
         )
-        assert repr(PermutationStream(50, 3)) == (
-            "PermutationStream(n=50, seed=3, rounds=8)"
+        assert repr(EpochPermutations(50, 3)) == (
+            "EpochPermutations(n=50, seed=3, rounds=8)"
         )
         run = repr(TrainingRun(50, 3, batch_size=4).resume(5, batch_size=2))
         assert "0: BatchLayout(batch_size=4" in run
@@ -110,7 +110,7 @@ class TestPickling:
     """A loader that starts its workers with "spawn" sends them pickled copies."""
 
     def test_keeps_the_order(self, subtests: pytest.Subtests) -> None:
-        permutations = PermutationStream(50, seed=3, rounds=6)
+        permutations = EpochPermutations(50, seed=3, rounds=6)
         single = permutations.permutation(2)
         copy, single_copy = pickle.loads(pickle.dumps((permutations, single)))
         with subtests.test("all epochs"):
@@ -122,6 +122,6 @@ class TestPickling:
             assert single_copy.at(5) == permutations.at(2, 5)
 
     def test_keeps_the_place_in_a_stream(self) -> None:
-        stream = PermutationStream(50, seed=3).stream(start_step=70)
+        stream = EpochPermutations(50, seed=3).stream(start_item=70)
         copy = pickle.loads(pickle.dumps(stream))
         assert [next(copy) for _ in range(60)] == [next(stream) for _ in range(60)]

@@ -7,7 +7,7 @@ from operator import index
 from typing import TYPE_CHECKING
 
 from trailmix._core import DEFAULT_ROUNDS, SeekablePermutation
-from trailmix._stream import IndexStream
+from trailmix._stream import ItemStream
 
 if TYPE_CHECKING:
     from numpy.typing import ArrayLike
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 _CACHED_EPOCHS = 8
 
 
-class PermutationStream:
+class EpochPermutations:
     """An independent pseudorandom permutation of ``0..n-1`` for every epoch.
 
     All lookups are pure functions of ``(n, seed, rounds, epoch)`` and the
@@ -52,11 +52,11 @@ class PermutationStream:
 
     def __repr__(self) -> str:
         """Show the parameters."""
-        return f"PermutationStream(n={self.n}, seed={self.seed}, rounds={self.rounds})"
+        return f"EpochPermutations(n={self.n}, seed={self.seed}, rounds={self.rounds})"
 
     def __eq__(self, other: object) -> bool:
-        """Compare by parameters: equal streams give equal orders."""
-        if not isinstance(other, PermutationStream):
+        """Compare by parameters: equal parameters give equal orders."""
+        if not isinstance(other, EpochPermutations):
             return NotImplemented
         return self._first == other._first
 
@@ -84,7 +84,7 @@ class PermutationStream:
 
         Raises `ValueError` if ``item`` is not in ``[0, n)``.
         """
-        return self._permutation(epoch).index_of(item)
+        return self._permutation(epoch).position_of(item)
 
     def at_batch(self, epoch: int, positions: ArrayLike) -> IntArray:
         """Return the items at many positions in ``epoch``. Needs NumPy.
@@ -98,41 +98,41 @@ class PermutationStream:
 
         Raises `ValueError` if an item is not in ``[0, n)``.
         """
-        return self._permutation(epoch).index_of_batch(items)
+        return self._permutation(epoch).position_of_batch(items)
 
-    def schedule(self, start_step: int, count: int) -> IntArray:
-        """Return the next ``count`` items from ``start_step`` on. Needs NumPy.
+    def schedule(self, start_item: int, count: int) -> IntArray:
+        """Return the next ``count`` items from ``start_item`` on. Needs NumPy.
 
-        These are the items that ``stream(start_step)`` gives, so a step is one
-        item, and the items can span several epochs.
+        These are the items that ``stream(start_item)`` gives. They can span
+        several epochs.
         """
         from trailmix._arrays import concatenate, from_range
 
-        start_step, count = index(start_step), index(count)
-        if start_step < 0 or count < 0:
+        start_item, count = index(start_item), index(count)
+        if start_item < 0 or count < 0:
             msg = (
-                f"start_step and count must not be negative, got {start_step}, {count}"
+                f"start_item and count must not be negative, got {start_item}, {count}"
             )
             raise ValueError(msg)
         parts = []
         while count:
-            epoch, position = divmod(start_step, self.n)
+            epoch, position = divmod(start_item, self.n)
             size = min(count, self.n - position)
             positions = range(position, position + size)
             parts.append(self.at_batch(epoch, from_range(positions)))
-            start_step += size
+            start_item += size
             count -= size
         return concatenate(parts)
 
-    def stream(self, start_step: int = 0) -> IndexStream:
+    def stream(self, start_item: int = 0) -> ItemStream:
         """Iterate over the items of this and all later epochs, without end.
 
         Args:
-            start_step: Number of items to skip, counted from the start of epoch
-                0. Skipping takes no time. A step is one item, not one batch.
+            start_item: Number of items to skip, counted from the start of epoch
+                0. Skipping takes no time.
         """
-        return IndexStream(self, start_step)
+        return ItemStream(self, start_item)
 
 
-def _rebuild(n: int, seed: int, rounds: int) -> PermutationStream:
-    return PermutationStream(n, seed, rounds=rounds)
+def _rebuild(n: int, seed: int, rounds: int) -> EpochPermutations:
+    return EpochPermutations(n, seed, rounds=rounds)

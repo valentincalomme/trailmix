@@ -9,9 +9,8 @@ import pytest
 
 from trailmix import (
     ALGO_VERSION,
-    BatchStream,
-    IndexStream,
-    PermutationStream,
+    EpochPermutations,
+    ItemStream,
     TrainingRun,
 )
 
@@ -22,12 +21,15 @@ def make_run(**options: Any) -> TrainingRun:
     return TrainingRun(100, 7, **defaults | options)
 
 
-@pytest.fixture(params=["items", "batches"])
-def stream(request: pytest.FixtureRequest) -> IndexStream | BatchStream:
-    """Return a stream of each kind, because both can be saved."""
+@pytest.fixture(params=["items", "run"])
+def saved(
+    request: pytest.FixtureRequest,
+) -> tuple[ItemStream | TrainingRun, dict[str, Any]]:
+    """Return each of the two things that load a state, with a state that fits."""
     if request.param == "items":
-        return PermutationStream(100, 7).stream()
-    return make_run().stream()
+        items = EpochPermutations(100, 7).stream()
+        return items, items.state_dict()
+    return make_run(), make_run().state_dict(step=0)
 
 
 class TestRestart:
@@ -41,7 +43,9 @@ class TestRestart:
         stream = make_run().stream(rank=1)
         before = list(islice(stream, stop))
         state = json.loads(json.dumps(stream.state_dict()))
-        restored = make_run().stream(rank=1).load_state_dict(state)
+        restored = (
+            make_run().load_state_dict(state).stream(rank=1, start_step=state["step"])
+        )
         with subtests.test("place"):
             assert restored.step == stop
             assert restored.run == stream.run
@@ -50,7 +54,7 @@ class TestRestart:
             assert before + after == list(islice(make_run().stream(rank=1), 60))
 
     def test_continues_with_the_next_item(self) -> None:
-        permutations = PermutationStream(10, seed=5)
+        permutations = EpochPermutations(10, seed=5)
         stream = permutations.stream()
         before = list(islice(stream, 13))
         state = json.loads(json.dumps(stream.state_dict()))
@@ -67,16 +71,14 @@ class TestRestart:
     ) -> None:
         """Lineage has to stay right for the steps before the change."""
         old = make_run()
-        new = make_run(batch_size=3, world_size=4).stream(rank=3)
-        new.load_state_dict(old.state_dict(step=5))
-        again = make_run().stream()
+        new = make_run(batch_size=3, world_size=4).load_state_dict(old.state_dict(5))
         with subtests.test("the next batch has the new layout"):
             expected = old.resume(5, batch_size=3, world_size=4).batch(5, rank=3)
-            assert next(new) == expected
-        again.load_state_dict(new.state_dict())
+            assert new.batch(5, rank=3) == expected
+        again = make_run().load_state_dict(new.state_dict(6))
         for name, run, starts in [
-            ("after a change", new.run, [0, 5]),
-            ("after the next checkpoint", again.run, [0, 5, 6]),
+            ("after a change", new, [0, 5]),
+            ("after the next checkpoint", again, [0, 5, 6]),
         ]:
             with subtests.test(name):
                 assert [segment.start_step for segment in run.segments] == starts
@@ -111,27 +113,34 @@ class TestRefused:
         [pytest.param(ALGO_VERSION + 1, id="newer"), pytest.param(None, id="missing")],
     )
     def test_from_another_algorithm(
-        self, stream: IndexStream | BatchStream, version: int | None
+        self,
+        saved: tuple[ItemStream | TrainingRun, dict[str, Any]],
+        version: int | None,
     ) -> None:
+        target, state = saved
         with pytest.raises(ValueError, match="gives a different order"):
-            stream.load_state_dict({**stream.state_dict(), "algo_version": version})
+            target.load_state_dict({**state, "algo_version": version})
 
     @pytest.mark.parametrize(
         ("name", "value"), [("n", 101), ("seed", 8), ("rounds", 10)]
     )
     def test_from_another_order(
-        self, stream: IndexStream | BatchStream, name: str, value: int
+        self,
+        saved: tuple[ItemStream | TrainingRun, dict[str, Any]],
+        name: str,
+        value: int,
     ) -> None:
+        target, state = saved
         with pytest.raises(ValueError, match=f"the state has {name}={value}, expected"):
-            stream.load_state_dict({**stream.state_dict(), name: value})
+            target.load_state_dict({**state, name: value})
 
-    def test_from_the_other_kind_of_stream(self) -> None:
+    def test_from_the_other_kind(self) -> None:
         """One counts items and the other batches, so the steps mean something else."""
-        items, batches = PermutationStream(100, 7).stream(), make_run().stream()
+        items, run = EpochPermutations(100, 7).stream(), make_run()
         with pytest.raises(ValueError, match="must have the keys"):
-            items.load_state_dict(batches.state_dict())
+            items.load_state_dict(run.state_dict(step=0))
         with pytest.raises(ValueError, match="must have the keys"):
-            batches.load_state_dict(items.state_dict())
+            run.load_state_dict(items.state_dict())
 
     @pytest.mark.parametrize(
         "starts",
@@ -184,18 +193,24 @@ class TestRefused:
     @pytest.mark.parametrize("name", ["n", "seed", "rounds", "step"])
     @pytest.mark.parametrize("value", [8.0, 3.5, "8", None, True])
     def test_with_anything_but_an_integer(
-        self, stream: IndexStream | BatchStream, name: str, value: Any
+        self,
+        saved: tuple[ItemStream | TrainingRun, dict[str, Any]],
+        name: str,
+        value: Any,
     ) -> None:
         """8.0 is equal to 8, so a comparison alone would let it through."""
+        target, state = saved
+        if name == "step" and isinstance(target, ItemStream):
+            name = "items_done"
         with pytest.raises(ValueError, match=f"must have an integer as {name}"):
-            stream.load_state_dict({**stream.state_dict(), name: value})
+            target.load_state_dict({**state, name: value})
 
     def test_without_changing_the_stream(self) -> None:
         """Someone can catch the error, and go on where they were."""
-        stream = make_run().stream(start_step=3)
+        stream = EpochPermutations(100, 7).stream(start_item=3)
         before = stream.state_dict()
         with pytest.raises(ValueError, match="seed"):
-            stream.load_state_dict({**before, "step": 9, "seed": 8})
+            stream.load_state_dict({**before, "items_done": 9, "seed": 8})
         assert stream.state_dict() == before
 
 

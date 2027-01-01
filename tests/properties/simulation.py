@@ -8,7 +8,7 @@ from dataclasses import asdict
 
 from hypothesis import strategies as st
 
-from trailmix import BatchLayout, PermutationStream, TrainingRun
+from trailmix import BatchLayout, EpochPermutations, TrainingRun
 
 Batches = list[list[int]]
 """One batch for each rank."""
@@ -41,7 +41,7 @@ def divide(order: Sequence[int], used: int, layout: BatchLayout) -> list[Batches
         per_rank = [rank_items[size:] for rank_items in per_rank]
 
 
-def simulate(permutations: PermutationStream, plan: Plan) -> list[tuple[int, Batches]]:
+def simulate(permutations: EpochPermutations, plan: Plan) -> list[tuple[int, Batches]]:
     """Train with each layout in turn, and log the epoch and batches of every step."""
     log: list[tuple[int, Batches]] = []
     epoch, used = 0, 0
