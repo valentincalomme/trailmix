@@ -125,6 +125,13 @@ accent = "custom"
 toggle.icon = "lucide/moon"
 toggle.name = "Switch to system preference"
 
+# Gives the results of the benchmarks to the pages with `render_macros: true`
+[project.plugins.macros]
+module_name = "benchmarks/results"
+render_by_default = false
+on_error_fail = true
+on_undefined = "strict"
+
 [project.plugins.mkdocstrings.handlers.python]
 paths = ["src"]
 

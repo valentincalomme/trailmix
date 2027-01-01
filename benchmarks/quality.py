@@ -1,9 +1,8 @@
 """Look for patterns in the shuffled orders, compared with random orders.
 
-Run with ``uv run python benchmarks/quality.py``. It takes about a minute. Add
-``--with grain`` after ``uv run`` to include the shuffle of Grain, Google's data
-loading library, with 50 times fewer orders and only from 512 items, because it is
-slow for few items.
+Run with ``just benchmark quality``, which takes about a minute. It includes the
+shuffle of Grain, Google's data loading library, with 50 times fewer orders and only
+from 512 items, because it is slow for few items.
 
 Each number says how many standard deviations a result lies from what random orders
 would give. It is the worst of three checks over many seeds:
@@ -23,6 +22,7 @@ from typing import Any
 
 import numpy as np
 
+from benchmarks.results import save
 from trailmix import SeekablePermutation
 from trailmix._feistel import FeistelNetwork
 from trailmix._rounds import random_words
@@ -121,13 +121,13 @@ METHODS: dict[str, Callable[[int, range], Orders]] = {
     "Feistel, 6 rounds": feistel(6),
     "Feistel, 8 rounds": feistel(8),
     "trailmix": trailmix,
+    "Grain": grain,
 }
 
 
 def measure(name: str, n: int) -> float:
     """Run one cell of the table."""
-    method = METHODS.get(name, grain)
-    return worst_deviation(method, n, seeds_for(name, n))
+    return worst_deviation(METHODS[name], n, seeds_for(name, n))
 
 
 def seeds_for(name: str, n: int) -> int:
@@ -136,27 +136,30 @@ def seeds_for(name: str, n: int) -> int:
 
 
 def main() -> None:
-    """Print the table."""
-    names = list(METHODS)
-    try:
-        grain(4, range(1))
-        names.append("Grain")
-    except ImportError:
-        pass
+    """Measure every method at every size."""
     cells = [
-        (name, n) for n in SIZES for name in names if name != "Grain" or n >= GRAIN_FROM
+        (name, n)
+        for n in SIZES
+        for name in METHODS
+        if name != "Grain" or n >= GRAIN_FROM
     ]
     with ProcessPoolExecutor(os.cpu_count()) as pool:
         results = dict(
             zip(cells, pool.map(measure, *zip(*cells, strict=True)), strict=True)
         )
-    print(f"| n | Orders | {' | '.join(names)} |")
-    print("|" + "---|" * (len(names) + 2))
-    for n in SIZES:
-        row = [
-            f"{results[name, n]:,.0f}" if (name, n) in results else "" for name in names
-        ]
-        print(f"| {n:,} | {seeds_for('', n):,} | {' | '.join(row)} |")
+    rows = [
+        {
+            "n": n,
+            "orders": seeds_for("", n),
+            "deviations": {
+                name: round(results[name, n])
+                for name in METHODS
+                if (name, n) in results
+            },
+        }
+        for n in SIZES
+    ]
+    save("quality", ("numpy", "grain"), rows=rows)
 
 
 if __name__ == "__main__":

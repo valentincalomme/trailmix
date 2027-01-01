@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Look ahead
 
 The order of the whole run is known from the start. You can therefore ask which items will be needed soon, and fetch them before the training loop does. This helps most when the data is on slow or remote storage.
@@ -14,9 +18,9 @@ Where the data is decides whether looking ahead is worth it. In [a simulation](.
 
 | Storage | Without look-ahead | With look-ahead | Worth it? |
 |---|---|---|---|
-| Remote, 50 ms per item | 60 ms | 2 ms | Yes |
-| Fast local disk, 0.1 ms per item | 3 ms | 1 ms | Hardly |
-| Remote, with too few connections | 202 ms | 153 ms | Partly |
+| Remote, 50 ms per item | {{ "{:.0f}".format(benchmarks.storage["Remote"].without * 1e3) }} ms | {{ "{:.0f}".format(benchmarks.storage["Remote"].ahead * 1e3) }} ms | Yes |
+| Fast local disk, 0.1 ms per item | {{ "{:.0f}".format(benchmarks.storage["Fast local disk"].without * 1e3) }} ms | {{ "{:.0f}".format(benchmarks.storage["Fast local disk"].ahead * 1e3) }} ms | Hardly |
+| Remote, with too few connections | {{ "{:.0f}".format(benchmarks.storage["Remote, too few connections"].without * 1e3) }} ms | {{ "{:.0f}".format(benchmarks.storage["Remote, too few connections"].ahead * 1e3) }} ms | Partly |
 
 - **Remote storage**, such as a bucket or a network drive, takes a while to answer, however small the item is. Without look-ahead, training waits for that answer in every step. With look-ahead, the waiting happens while the model trains on earlier batches.
 - **A fast local disk** answers almost at once, so there is little waiting to hide. Read the items when you need them, and keep the code simple.

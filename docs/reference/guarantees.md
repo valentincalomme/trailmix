@@ -1,3 +1,7 @@
+---
+render_macros: true
+---
+
 # Guarantees and limits
 
 ## Overview
@@ -43,9 +47,9 @@ If `n` is a power of two above 1,024, only half of all orderings can occur. [Odd
 ## Speed
 
 - **One item takes a few microseconds** in pure Python. In arrays of 65,536 items, NumPy brings that below 0.2 microseconds.
-- **A full epoch takes longer than a shuffled list.** For 10 million items it took about 3.6 times as long as NumPy needs to shuffle a stored array.
-- **There is almost no wait and almost no memory.** At 100 million items, `LineageBatchSampler` used about 1 MB and gave its first batch after 2 milliseconds. PyTorch's `RandomSampler` used 4.8 GB and needed almost 5 seconds.
-- **Lineage lookups are fast.** Finding all uses of one item over 100 epochs took 1.5 milliseconds.
+- **A full epoch takes longer than a shuffled list.** For 10 million items it took about {{ "{:.1f}".format(benchmarks.epoch_ratio) }} times as long as NumPy needs to shuffle a stored array.
+- **There is almost no wait and almost no memory.** At 100 million items, `LineageBatchSampler` used about 1 MB and gave its first batch after {{ "{:.0f}".format(benchmarks.computed.first_batch * 1e3) }} milliseconds. PyTorch's `RandomSampler` used {{ "{:.1f}".format(benchmarks.stored.bytes / 1e9) }} GB and needed {{ "{:.1f}".format(benchmarks.stored.first_batch) }} seconds.
+- **Lineage lookups are fast.** Finding all uses of one item over 100 epochs took {{ "{:.1f}".format(benchmarks.speed.operations["`run.uses`, over 100 epochs"] * 1e3) }} milliseconds.
 
 [Benchmarks](benchmarks.md) has all results and the machine they were measured on.
 

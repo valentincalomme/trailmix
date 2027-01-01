@@ -3,7 +3,7 @@ extend = "../.config/ruff.toml"
 
 [lint]
 extend-ignore = [
-    # Scripts that print a table, and not a package
+    # Scripts that say what they wrote, and not a package
     "implicit-namespace-package",
     "print",
 

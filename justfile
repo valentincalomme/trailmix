@@ -110,6 +110,11 @@ test *args:
 explore:
     uv run {{ loaders }} {{ pytest }} --hypothesis-profile=explore tests/properties
 
+# Run a benchmark again, such as `just benchmark speed`, and write down what it measures
+[group("test")]
+benchmark name:
+    uv run {{ loaders }} {{ if name == "quality" { "--with grain" } else { "" } }} python -m benchmarks.{{ name }}
+
 # Run the tests on one Python version, such as 3.14, without and with NumPy
 [group("test")]
 test-on python *args:
