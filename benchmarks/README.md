@@ -58,6 +58,28 @@ Other operations, for 10 million items unless stated otherwise:
 - Just above a power of two, such as 1,048,577, lookups take 2 to 6 times as long, because about half of the results fall outside the range and are computed again.
 - Up to 1,024 items are shuffled in memory, which is why lookups are faster there.
 
+## Look-ahead
+
+```shell
+uv run python benchmarks/look_ahead.py
+```
+
+Average time per step that training waits for its batch. **The storage and the training are simulated.** Reading an item is a pause, and so is the 50 ms of training on each batch of 32 items. Measured on 1 January 2027, in a similar container.
+
+| Storage | One item | Connections | Without look-ahead | With look-ahead |
+|---|---|---|---|---|
+| Remote | 50 ms | 32 | 59.9 ms | 2.3 ms |
+| Remote, slower than training | 100 ms | 64 | 102.7 ms | 4.0 ms |
+| Fast local disk | 0.1 ms | 32 | 3.0 ms | 1.0 ms |
+| Remote, too few connections | 50 ms | 8 | 202.4 ms | 152.6 ms |
+
+Both ways read the items of a batch at the same time. With look-ahead, they start 4 steps before the batch is needed.
+
+- Look-ahead hides the delay of the storage. Without it, training waits for that delay in every step.
+- On a fast local disk there is almost nothing to gain.
+- It does not make the storage faster. With 8 connections, reading a batch takes 200 ms and training 50 ms, so training waits for the other 150 ms in any case.
+- A PyTorch `DataLoader` with workers reads ahead too. `schedule` is for loops without one, and for fetching files further ahead than the loader does.
+
 ## Randomness
 
 ```shell
