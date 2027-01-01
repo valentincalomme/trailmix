@@ -165,8 +165,9 @@ build:
     uv build --sdist --clear
     uv run --group release slimify slim --config .config/slimify.toml built/*.whl -o dist
     @# Imports every module of both wheels, and runs the tests with each instead of with src.
-    @# Those that start several processes take most of the time, so only `just test` has them.
-    uv run {{ loaders }} --group release slimify verify built/*.whl dist/*.whl --command "python -m {{ pytest }} -k 'not processes'"
+    @# Those that start several processes are slow, so only `just test` has them. slimify keeps
+    @# Python from saving bytecode, and then every loader worker would compile PyTorch again.
+    uv run --compile-bytecode {{ loaders }} --group release slimify verify built/*.whl dist/*.whl --command "python -m {{ pytest }} -k 'not processes'"
     @# This fails if the wheel in dist was not slimmed
     uv run --group release slimify check dist/*.whl --forbid-comments all
     @# Only the wheel can give it the package, and nothing else is installed
