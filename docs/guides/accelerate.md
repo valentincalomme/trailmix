@@ -2,18 +2,14 @@
 
 Accelerate and the `Trainer` of Hugging Face divide the batches over the processes. A run does that too, so Accelerate has to leave them as they are. You need `trailmix[torch]`, `accelerate` and, for the `Trainer`, `transformers`.
 
-All examples on this page start with:
-
-```python
---8<-- "tests/usage/test_trainer.py:imports"
-```
-
 ## Train with Accelerate
 
 Call `prepare_data_loader` for the loader, and `accelerator.prepare` only for the model and the optimizer:
 
 ```python
---8<-- "tests/usage/test_trainer.py:accelerate"
+--8<-- "tests/usage/test_accelerate.py:imports"
+
+--8<-- "tests/usage/test_accelerate.py:accelerate"
 ```
 
 `num_processes=1` says that there is nothing left to divide. The loader still moves the batches to the right device.
@@ -25,8 +21,7 @@ With several processes, `accelerator.prepare(loader)` would divide the batches a
 Give the `Trainer` the same loader, in a class of your own:
 
 ```python
---8<-- "tests/usage/test_trainer.py:trainer_imports"
-
+--8<-- "tests/usage/test_trainer.py:imports"
 
 --8<-- "tests/usage/test_trainer.py:trainer"
 ```

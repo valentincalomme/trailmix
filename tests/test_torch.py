@@ -236,6 +236,12 @@ class TestSetEpoch:
         sampler.set_epoch(2)
         assert sampler.step == run.end_of_epoch(70)
 
+    def test_is_also_found_on_the_inner_sampler(self) -> None:
+        """Accelerate 1.0 doesn't look for it on the batch sampler itself."""
+        sampler = LineageBatchSampler(make_run())
+        sampler.sampler.set_epoch(1)
+        assert sampler.step == STEPS
+
     def test_does_not_hide_a_pass_that_stopped_early(self) -> None:
         """Otherwise, the steps that were left out would shift the count."""
         sampler = LineageBatchSampler(make_run())

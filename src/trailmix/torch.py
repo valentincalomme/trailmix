@@ -130,6 +130,15 @@ class LineageBatchSampler(Sampler[list[int]]):
             self._stream = self.run.stream(self.rank, step)
 
     @property
+    def sampler(self) -> LineageBatchSampler:
+        """This sampler itself, where training libraries look for `set_epoch`.
+
+        The batch samplers of PyTorch take their items from another sampler, which has
+        the epoch. Some versions of Accelerate only call it there.
+        """
+        return self
+
+    @property
     def drop_last(self) -> bool:
         """Always an error: only code that divides the batches again asks for this.
 

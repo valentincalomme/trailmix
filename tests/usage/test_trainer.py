@@ -1,4 +1,4 @@
-"""Examples for the guide on Accelerate and the Trainer of Hugging Face."""
+"""Examples for the guide on the Trainer of Hugging Face."""
 
 from pathlib import Path
 
@@ -10,18 +10,14 @@ if not pytest.importorskip("transformers").utils.is_torch_available():
 
 # --8<-- [start:imports]
 import torch
-from accelerate import Accelerator
 from accelerate.data_loader import prepare_data_loader
-from torch.utils.data import DataLoader, Dataset, TensorDataset
-
-# --8<-- [end:imports]
-# --8<-- [start:trainer_imports]
+from torch.utils.data import DataLoader, Dataset
 from transformers import Trainer, TrainingArguments
 
 from trailmix import TrainingRun
 from trailmix.torch import LineageBatchSampler
 
-# --8<-- [end:trainer_imports]
+# --8<-- [end:imports]
 
 
 class Records(Dataset[dict[str, torch.Tensor]]):
@@ -50,30 +46,6 @@ class Line(torch.nn.Module):
 
     def forward(self, x: torch.Tensor, labels: torch.Tensor) -> dict[str, torch.Tensor]:
         return {"loss": (self.layer(x) - labels).square().mean()}
-
-
-def test_train_with_accelerate() -> None:
-    dataset = TensorDataset(torch.arange(1000))
-    received = []
-
-    # --8<-- [start:accelerate]
-    accelerator = Accelerator(cpu=True)
-    run = TrainingRun(
-        n=len(dataset), seed=42, batch_size=50, world_size=accelerator.num_processes
-    )
-    sampler = LineageBatchSampler(run, rank=accelerator.process_index)
-    loader = prepare_data_loader(
-        DataLoader(dataset, batch_sampler=sampler),
-        accelerator.device,
-        num_processes=1,  # The run already divides the batches over the processes.
-        process_index=0,
-        put_on_device=True,
-    )
-    # --8<-- [end:accelerate]
-
-    for _epoch in range(2):
-        received += [tuple(items.tolist()) for (items,) in loader]
-    assert received == [run.batch(step, rank=0) for step in range(40)]
 
 
 def test_train_with_the_trainer(tmp_path: Path) -> None:
