@@ -23,6 +23,10 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 *Working choice.* An audit can then run anywhere, long after the training. NumPy and PyTorch are extras. The price is that everything has to work with plain Python integers as well as with arrays. One definition of the cipher serves both, so they can't differ.
 
+### Instructions for agents come with the package
+
+*Working choice*, as in slimify. The text is a file in the package, so it describes the version that someone has. The format is that of [Agent Skills](https://agentskills.io), and the place that of [Library Skills](https://library-skills.io). slimify also has a command that copies its text, but trailmix is a dependency of the project that uses it, so tools can find it there. The price is a few kilobytes in every install, and a text that repeats part of the documentation. So `tests/usage/test_skill.py` runs what it shows.
+
 ## The order
 
 ### The order has a version

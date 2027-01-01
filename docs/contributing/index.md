@@ -54,6 +54,7 @@ Someone who trained a model a year ago must still get the right answers. So the 
 ## Write tests and documentation
 
 - Name a test after what the package should do, so that a failure explains itself.
+- If you change how people use the package, change [the instructions for coding agents](../guides/agents.md) too. They are in `src/trailmix/.agents`.
 - Every example in the documentation comes from `tests/usage`. Put new code there, between `# --8<-- [start:name]` and `# --8<-- [end:name]`, and include it in the page. The same goes for error messages, which are files in `tests/usage/output`.
 - The class reference comes from the docstrings. To change a text there, change the docstring.
 - Measurements are only in `benchmarks/results.json`. `just benchmark speed` measures one part again and writes it there, and the pages take their numbers from that file. Read them afterwards, to see if their conclusions still hold. A test compares the copies in the README.

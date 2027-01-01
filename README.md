@@ -79,6 +79,7 @@ The [quick start](https://valentincalomme.github.io/trailmix/start/) goes on fro
 - **[Several ranks](https://valentincalomme.github.io/trailmix/guides/ranks/)**, divided in the same way as PyTorch's `DistributedSampler` does, without any communication.
 - **[Look-ahead](https://valentincalomme.github.io/trailmix/guides/look-ahead/)**: get the batches of the coming steps, and fetch their files before they are needed.
 - **[The order on its own](https://valentincalomme.github.io/trailmix/guides/cookbook/)**, for samples, ticket numbers and folds, with lookup in both directions.
+- **[Instructions for coding agents](https://valentincalomme.github.io/trailmix/guides/agents/)**, which come with the package.
 
 ## What to expect
 
