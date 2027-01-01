@@ -26,6 +26,7 @@ just check     # runs the linter, type checker and tests
 | `just test-on 3.12` | Runs the tests on another Python version, without and with NumPy |
 | `just test-lowest` | Runs the tests with the oldest dependencies that are allowed |
 | `just serve-docs` | Shows this site while you work on it |
+| `just links` | Finds dead links, also on other sites. This runs every week, and not on each pull request |
 | `just ci` | Runs what the workflows run, except for other systems |
 
 ## Find your way
@@ -62,4 +63,4 @@ To add a page, put it in `start`, `guides`, `reference` or `contributing`, and a
 
 ## Open a pull request
 
-A pull request makes one change that you can describe in one sentence. Read the [design decisions](decisions.md) first if you change how the package behaves.
+[Commits and pull requests](pull-requests.md) has the format for titles, commits and the changelog. Read the [design decisions](decisions.md) first if you change how the package behaves.

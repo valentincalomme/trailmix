@@ -138,11 +138,19 @@ test-examples: (test "tests/usage tests/test_docs.py tests/test_readme.py")
 [group("docs")]
 docs:
     uv run python -m zensical build --clean --strict
+    @# The badge of slimify in the README reads site/badge.json, which is published with the site
+    uv build --wheel --clear --out-dir built
+    uv run --group release slimify badge --config .config/slimify.toml built/*.whl --format json -o site/badge.json
 
 # Show the documentation while you work on it
 [group("docs")]
 serve-docs:
     uv run python -m zensical serve
+
+# Find dead links in the documentation and the README, on the internet too
+[group("docs")]
+links: docs
+    uv run lychee --config .config/lychee.toml --remap "^https://valentincalomme.github.io/trailmix file://{{ justfile_directory() }}/site" site README.md CONTRIBUTING.md
 
 # Build the package, slim the wheel, try it on its own, and check how PyPI will show it
 [group("release")]
