@@ -90,4 +90,4 @@ If you leave the loop before the epoch ends, tell the sampler how many steps wer
 
 - **`in_order=False` in the loader.** Batches can then arrive in another order, and a step no longer matches its batch.
 - **`remainder="uneven"` with the default collate function.** A rank can get an empty batch at the end of an epoch, and PyTorch's default collate function does not accept one.
-- **Counting optimizer updates.** With gradient accumulation, a step is still one batch.
+- **Counting optimizer updates.** With gradient accumulation, a step is still one batch. `global_step` in Hugging Face's `Trainer` and in Lightning counts updates. With 4 batches per update and epochs that divide evenly, update 100 (counted from 0) used steps 400 to 403.

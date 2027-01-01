@@ -25,6 +25,10 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 *Working choice.* `ALGO_VERSION` is saved in every state, and a state with another version is refused. Without it, an update could silently change the data that a model sees. The price is that the order can't improve without a new version that refuses old states.
 
+### The promise for old states starts at 1.0
+
+*Decided.* From 1.0 on, every version can read the states of 1.0 and later, also after the order changed. Before 1.0, a version with another order refuses older states. That leaves room to improve the order while few people depend on it. The price is that answers about an early run can need the version that saved its state. After 1.0, the price is that every released order stays in the code.
+
 ### Eight rounds, and a stored list up to 1,024 items
 
 *Working choice.* With fewer rounds the order shows patterns, and for very few items it does even with eight. The price is speed: a full epoch costs 3.6 times as much as shuffling an array with NumPy. [Guarantees and limits](../reference/guarantees.md#randomness) has the details.
@@ -43,7 +47,7 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 ### A step is one batch on every rank
 
-*Working choice.* That is what a training loop counts, and what a loss belongs to. The price is that with gradient accumulation, a step is not an update of the optimizer.
+*Decided.* That is what a data loader gives, and what a loss belongs to. The price is that with gradient accumulation, a step is not an update of the optimizer, while some training libraries log updates. [Counting those](../guides/problems.md#lineage-gives-other-items-than-the-model-saw) gives wrong answers without an error.
 
 ### Positions are divided as PyTorch does
 
