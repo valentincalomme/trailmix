@@ -1,8 +1,10 @@
 name: deploy-docs
 # Publishes the documentation to GitHub Pages
 on:
-  # Only by hand, from the Actions tab, until the site is online. After that, every push to
-  # main should publish it.
+  push:
+    branches: [main]
+
+  # Allows publishing by hand, from the Actions tab
   workflow_dispatch:
 
 permissions:
