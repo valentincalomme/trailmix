@@ -1,0 +1,50 @@
+name: checks
+# What a pull request and a release both need. They differ in the rest: ci.yml tests some
+# combinations of systems and Python versions, and builds the package. A release tests all of
+# them with full-tests.yml, and has its own build of what it publishes.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: $/.github/actions/setup
+
+      - name: Run the linters
+        run: just lint
+
+      - name: Run the type checker
+        run: just typecheck
+
+      # With PyTorch and the other loaders, which the tests on each Python version leave out
+      - name: Check that the tests cover all code
+        run: just test
+
+      - name: Check the changes for the changelog
+        run: just changes
+
+      - name: Build the documentation
+        run: just docs
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - lowest
+          - highest
+    steps:
+      - uses: $/.github/actions/setup
+        with:
+          # These choose other versions than uv.lock on purpose
+          locked: false
+
+      - name: Run tests
+        run: just test-${{ matrix.versions }}
