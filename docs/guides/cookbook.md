@@ -62,7 +62,7 @@ A record always belongs to the same fold, and the folds are equal in size. There
 
 ## Use a new order in every round
 
-`PermutationStream` has a separate order for each epoch:
+`EpochPermutations` has a separate order for each epoch:
 
 ```python
 --8<-- "tests/usage/test_other_uses.py:epochs"

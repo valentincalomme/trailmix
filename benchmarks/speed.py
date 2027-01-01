@@ -8,7 +8,7 @@ from typing import Any
 
 import numpy as np
 
-from trailmix import PermutationStream, SeekablePermutation, TrainingRun
+from trailmix import EpochPermutations, SeekablePermutation, TrainingRun
 
 
 def seconds(function: Callable[[], Any]) -> float:
@@ -54,7 +54,7 @@ def print_operations() -> None:
     """Print the time of the operations on a run."""
     n = 10_000_000
     run = TrainingRun(n, seed=1, batch_size=256, world_size=8)
-    small = PermutationStream(1024, seed=1)
+    small = EpochPermutations(1024, seed=1)
     epochs = iter(range(10**9))
     shuffled = np.arange(n)
     generator = np.random.default_rng(0)

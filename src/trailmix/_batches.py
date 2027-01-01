@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict
 from itertools import count
 from operator import index
 from typing import TYPE_CHECKING, Any
 
-from trailmix._state import check_same
-
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator
 
     from trailmix._lineage import TrainingRun
 
@@ -43,7 +40,7 @@ class BatchStream:
 
     @property
     def run(self) -> TrainingRun:
-        """The run, for lineage lookups. It includes layouts from loaded states."""
+        """The run that the batches belong to."""
         return self._run
 
     @property
@@ -91,25 +88,3 @@ class BatchStream:
         training, use `TrainingRun.state_dict` with the number of trained steps.
         """
         return self._run.state_dict(self._step)
-
-    def load_state_dict(self, state: Mapping[str, Any]) -> BatchStream:
-        """Continue from a saved state, and return the stream itself.
-
-        The batch size, number of ranks and policies of this stream apply from
-        the saved step on. Earlier steps keep the ones they were trained with.
-
-        Raises `ValueError` if the state belongs to another order or is invalid.
-        """
-        saved = type(self._run).from_state_dict(state)
-        permutations = self._run.permutations
-        check_same(
-            state,
-            {
-                "n": permutations.n,
-                "seed": permutations.seed,
-                "rounds": permutations.rounds,
-            },
-        )
-        self._run = saved.resume(state["step"], **asdict(self._run.layout))
-        self._step = state["step"]
-        return self

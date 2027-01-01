@@ -151,7 +151,8 @@ class LineageBatchSampler(Sampler[list[int]]):
 
         Raises `ValueError` if the state belongs to another order or is invalid.
         """
-        self._stream.load_state_dict(state)
+        run = self.run.load_state_dict(state)
+        self._stream = run.stream(self.rank, state["step"])
         self._in_pass = False
 
 
