@@ -20,10 +20,10 @@ With `n=1500` and `seed=42`:
 
 | Position | Path through the network | Item |
 |---|---|---|
-| 0 | 1206 | 1206 |
-| 1 | 196 | 196 |
-| 2 | 1570, 1733, 1690, 1576, 1085 | 1085 |
-| 5 | 1962, 280 | 280 |
+| 0 | 1248 | 1248 |
+| 1 | 1205 | 1205 |
+| 2 | 1769, 1690, 1267 | 1267 |
+| 3 | 1681, 1156 | 1156 |
 
 Every position still ends at a different item, because no two paths can meet. The range is less than twice as large as `n`, so a lookup needs fewer than two passes on average.
 

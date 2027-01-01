@@ -50,7 +50,7 @@ An item is a number from 0 to `n - 1`, the index of a record in your dataset. St
 
 ## Ask what a checkpoint has seen
 
-`uses` returns every use before a given step. A checkpoint saved after 40 steps has not seen item 17:
+`uses` returns every use before a given step. A checkpoint saved after 40 steps has not seen item 11:
 
 ```python
 --8<-- "tests/usage/test_quick_start.py:uses"

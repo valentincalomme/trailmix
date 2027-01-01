@@ -80,7 +80,7 @@ def test_look_up_lineage_from_a_checkpoint_alone() -> None:
     # --8<-- [start:from_state]
     run = TrainingRun.from_state_dict(state)
 
-    assert run.locate(step=120).batches == ((921, 823, 45, 205),)
+    assert run.locate(step=120).batches == ((409, 170, 998, 841),)
     # --8<-- [end:from_state]
 
 

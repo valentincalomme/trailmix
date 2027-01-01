@@ -31,7 +31,7 @@ With 200 readings and batches of 4, an epoch has 50 steps. The loop trains for 3
 --8<-- "tests/usage/test_loss_spike.py:spike"
 ```
 
-The loss was mostly going down until step 18.
+The loss was mostly going down until step 20.
 
 ## 4. Ask which items were used
 

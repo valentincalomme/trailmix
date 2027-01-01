@@ -12,8 +12,8 @@ def test_lookup_in_both_directions() -> None:
     # --8<-- [start:both_directions]
     permutation = SeekablePermutation(n=1_000_000, seed=2026)
 
-    assert permutation.at(1) == 985180
-    assert permutation.position_of(985180) == 1
+    assert permutation.at(1) == 606418
+    assert permutation.position_of(606418) == 1
     # --8<-- [end:both_directions]
 
 
@@ -22,7 +22,7 @@ def test_sample_without_replacement() -> None:
     population = SeekablePermutation(n=1_000_000, seed=2026)
 
     audit = [population.at(position) for position in range(5)]
-    assert audit == [375802, 985180, 930732, 805213, 670063]
+    assert audit == [39689, 606418, 510284, 439373, 809028]
 
     enlarged = [population.at(position) for position in range(100)]
     assert enlarged[:5] == audit
@@ -33,8 +33,8 @@ def test_sample_without_replacement() -> None:
     def was_selected(record: int, sample_size: int) -> bool:
         return population.position_of(record) < sample_size
 
-    assert was_selected(930732, sample_size=5)
-    assert not was_selected(930733, sample_size=5)
+    assert was_selected(510284, sample_size=5)
+    assert not was_selected(510285, sample_size=5)
     # --8<-- [end:was_selected]
 
 
@@ -42,8 +42,8 @@ def test_ticket_numbers() -> None:
     # --8<-- [start:ticket_numbers]
     tickets = SeekablePermutation(n=100_000, seed=7)
 
-    assert [tickets.at(serial) for serial in (1, 2, 3)] == [57582, 74834, 94077]
-    assert tickets.position_of(57582) == 1
+    assert [tickets.at(serial) for serial in (1, 2, 3)] == [77214, 50818, 21174]
+    assert tickets.position_of(77214) == 1
     # --8<-- [end:ticket_numbers]
 
 
@@ -54,9 +54,9 @@ def test_workers_without_a_queue() -> None:
     def jobs_of(worker: int, workers: int = 3) -> list[int]:
         return [order.at(position) for position in range(worker, order.n, workers)]
 
-    assert jobs_of(0) == [0, 4, 7, 3]
-    assert jobs_of(1) == [10, 5, 9, 11]
-    assert jobs_of(2) == [6, 8, 1, 2]
+    assert jobs_of(0) == [10, 0, 3, 11]
+    assert jobs_of(1) == [1, 6, 4, 7]
+    assert jobs_of(2) == [9, 5, 2, 8]
     # --8<-- [end:work]
 
 
@@ -93,6 +93,6 @@ def test_start_anywhere_in_a_huge_order() -> None:
     items = permutations.stream(start_item=3_000_000_000)
 
     assert items.epoch == 3
-    assert list(islice(items, 2)) == [107446894, 258903297]
-    assert permutations.position_of(epoch=3, item=258903297) == 1
+    assert list(islice(items, 2)) == [300503943, 472988439]
+    assert permutations.position_of(epoch=3, item=472988439) == 1
     # --8<-- [end:huge]

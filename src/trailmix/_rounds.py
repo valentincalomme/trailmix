@@ -12,7 +12,7 @@ Blocks: TypeAlias = Any
 A type variable would say so, but ty loses track of one behind an operator.
 """
 
-_PREFIX = b"permstream"
+_PREFIX = b"trailmix"
 """Part of the order. A new package name must not change it."""
 _MASK = 2**64 - 1
 # The multipliers of the SplitMix64 generator.

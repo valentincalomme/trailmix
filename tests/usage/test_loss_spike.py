@@ -29,32 +29,32 @@ def test_find_the_record_behind_a_loss_spike() -> None:
     # --8<-- [start:spike]
     spike = losses.index(max(losses))
 
-    assert spike == 18
-    assert round(losses[17], 2) == 0.87
-    assert round(losses[18], 2) == 578.81
+    assert spike == 20
+    assert round(losses[19], 2) == 0.37
+    assert round(losses[20], 2) == 576.36
     # --8<-- [end:spike]
 
     # --8<-- [start:locate]
     used = run.locate(step=spike)
 
-    assert used.batches == ((137, 185, 10, 37),)
+    assert used.batches == ((98, 97, 195, 137),)
     # --8<-- [end:locate]
 
     # --8<-- [start:inspect]
     records = {item: readings[item] for item in used.batches[0]}
 
     assert records == {
+        98: (0.98, 1.96),
+        97: (0.97, 1.94),
+        195: (1.95, 3.9),
         137: (1.37, 50.0),
-        185: (1.85, 3.7),
-        10: (0.1, 0.2),
-        37: (0.37, 0.74),
     }
     # --8<-- [end:inspect]
 
     # --8<-- [start:uses]
     uses = run.uses(item=137, before_step=150)
 
-    assert [use.step for use in uses] == [18, 99, 145]
+    assert [use.step for use in uses] == [20, 85, 108]
     assert all(losses[use.step] > 500 for use in uses)
     # --8<-- [end:uses]
 

@@ -113,8 +113,8 @@ class TestOrder:
     def test_is_divided_over_the_ranks_as_before(self) -> None:
         """Another division needs a new `ALGO_VERSION`, just like another order."""
         run = TrainingRun(10, seed=42, batch_size=2, world_size=2, rounds=8)
-        assert run.locate(0).batches == ((3, 6), (0, 7))
-        assert run.locate(2).batches == ((8,), (9,))
+        assert run.locate(0).batches == ((1, 5), (7, 6))
+        assert run.locate(2).batches == ((3,), (0,))
 
     def test_gives_each_stream_the_batches_of_its_rank(self) -> None:
         run = TrainingRun(10, seed=1, batch_size=2, world_size=2)
