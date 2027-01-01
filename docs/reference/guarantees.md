@@ -28,6 +28,9 @@ Every epoch must contain at least one step. With `drop_last` or `remainder="drop
 
 The current version is 1. Any change of the order gets a new number, so a newer package can refuse an old state, but it cannot silently use another order. A set of fixed outputs in the tests guards this.
 
+- **Before 1.0**, the order may still change. To read a state from before such a change, install the version of trailmix that saved it.
+- **From 1.0 on**, every version will also read the states of 1.0 and later, whatever their order.
+
 ## Randomness
 
 The order is pseudorandom: each seed and epoch gives one fixed order.
@@ -49,7 +52,7 @@ If `n` is a power of two above 1,024, only half of all orderings can occur. [Odd
 ## What lineage does not cover
 
 - **Loaders that change the order.** An example is `in_order=False` in a PyTorch `DataLoader`.
-- **Gradient accumulation.** A step is one batch, not one update of the optimizer.
+- **Gradient accumulation.** A step is one batch, not one update of the optimizer. Some libraries log updates: see [Use it with PyTorch](../guides/pytorch.md#what-to-avoid).
 - **Batches of varying size.** Batches based on token count or sequence length are not supported.
 - **Skipped batches.** Lookups are computed. If the training code skips a batch, lineage still lists it.
 - **Changes in the dataset.** Items are index numbers. If records move to another index, old lookups point to the wrong records.
