@@ -1,15 +1,17 @@
-/* The blue of slimify, fiche and bmac, for buttons, links and the active page */
+/* The orange of the logo, dark enough to read, for buttons, links and the active page */
 :root > * {
-  --md-primary-fg-color: #0062c4;
-  --md-primary-fg-color--light: #0080f0;
-  --md-primary-fg-color--dark: #00479b;
-  --md-accent-fg-color: #0062c4;
-  --md-typeset-a-color: #0062c4;
+  --md-primary-fg-color: #b84a00;
+  --md-primary-fg-color--light: #fc6a00;
+  --md-primary-fg-color--dark: #8a3700;
+  --md-accent-fg-color: #b84a00;
+  --md-accent-fg-color--transparent: #b84a001a;
+  --md-typeset-a-color: #b84a00;
 }
 
 [data-md-color-scheme="slate"] {
-  --md-accent-fg-color: #4db5ff;
-  --md-typeset-a-color: #4db5ff;
+  --md-accent-fg-color: #ff9a4d;
+  --md-accent-fg-color--transparent: #ff9a4d1a;
+  --md-typeset-a-color: #ff9a4d;
 }
 
 /* The top of the home page */
