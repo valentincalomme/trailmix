@@ -1,0 +1,1 @@
+array lookups need NumPy: install trailmix[numpy]

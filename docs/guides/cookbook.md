@@ -1,4 +1,4 @@
-# Cookbook
+# Use the order on its own
 
 Under a training run lies a general tool: a random order that can be looked up in both directions and is never stored. These recipes use it on its own, mostly outside machine learning.
 
@@ -18,7 +18,7 @@ A `SeekablePermutation` is one fixed order of the numbers 0 to `n - 1`:
 
     Someone who studies the output may be able to predict the rest of it. Do not use these recipes for lotteries, access tokens or anything else that people gain from predicting.
 
-For many items at a time, use [the NumPy versions](guides/numpy.md) of these lookups.
+For many items at a time, use [the NumPy versions](numpy.md) of these lookups.
 
 ## Draw a sample you can defend later
 
