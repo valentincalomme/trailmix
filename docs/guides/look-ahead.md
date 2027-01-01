@@ -8,6 +8,22 @@ The order of the whole run is known from the start. You can therefore ask which 
 --8<-- "tests/usage/test_look_ahead.py:imports"
 ```
 
+## Remote or local storage
+
+Where the data is decides whether looking ahead is worth it. In [a simulation](../reference/benchmarks.md#look-ahead) with 50 ms of training per batch of 32 items, training waited this long for each batch:
+
+| Storage | Without look-ahead | With look-ahead | Worth it? |
+|---|---|---|---|
+| Remote, 50 ms per item | 60 ms | 2 ms | Yes |
+| Fast local disk, 0.1 ms per item | 3 ms | 1 ms | Hardly |
+| Remote, with too few connections | 202 ms | 153 ms | Partly |
+
+- **Remote storage**, such as a bucket or a network drive, takes a while to answer, however small the item is. Without look-ahead, training waits for that answer in every step. With look-ahead, the waiting happens while the model trains on earlier batches.
+- **A fast local disk** answers almost at once, so there is little waiting to hide. Read the items when you need them, and keep the code simple.
+- **Too few connections** is a limit on how much you can read per second. Looking ahead does not change that limit. Read more items at the same time, or store them in a smaller form.
+
+A PyTorch `DataLoader` with workers already reads some batches ahead. Look ahead yourself if you have your own loop, or want to fetch files earlier than the loader does.
+
 ## Download files before they are needed
 
 The dataset is stored in files of 100 items each. While the loop is at one step, a thread pool downloads the files for the next few steps. Here `download` is your own function that fetches one file:
