@@ -36,7 +36,7 @@ _MAX_KEY = 2**64
 class SeekablePermutation:
     """A pseudorandom permutation of ``0..n-1`` that is never stored.
 
-    `at` and `index_of` are pure functions and inverses of each other. Both take
+    `at` and `position_of` are pure functions and inverses of each other. Both take
     constant time on average and constant memory, whatever ``n`` is. Up to 1,024
     items are shuffled in memory instead, because the cipher is not random enough
     for so few.
@@ -114,7 +114,7 @@ class SeekablePermutation:
             item = self._cipher.forward(item)
         return item
 
-    def index_of(self, item: int) -> int:
+    def position_of(self, item: int) -> int:
         """Return the position of ``item``. The inverse of `at`.
 
         Raises `ValueError` if ``item`` is not in ``[0, n)``.
@@ -140,7 +140,7 @@ class SeekablePermutation:
 
         return look_up(positions, self.n, self._cipher.forward, IndexError)
 
-    def index_of_batch(self, items: ArrayLike) -> IntArray:
+    def position_of_batch(self, items: ArrayLike) -> IntArray:
         """Return the positions of many items. The inverse of `at_batch`.
 
         Raises `ValueError` if an item is not in ``[0, n)``.

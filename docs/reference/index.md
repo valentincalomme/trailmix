@@ -11,8 +11,8 @@ Everything is imported from `trailmix`, except the PyTorch sampler.
 | [`StepItems`](lineage.md#trailmix.StepItems) | The answer of `locate` |
 | [`ItemUse`](lineage.md#trailmix.ItemUse) | One element of the answer of `when` and `uses` |
 | [`SeekablePermutation`](permutations.md#trailmix.SeekablePermutation) | One fixed order, with lookup in both directions |
-| [`PermutationStream`](permutations.md#trailmix.PermutationStream) | A separate order for every epoch |
-| [`IndexStream`](permutations.md#trailmix.IndexStream) | Single items, in order |
+| [`EpochPermutations`](permutations.md#trailmix.EpochPermutations) | A separate order for every epoch |
+| [`ItemStream`](permutations.md#trailmix.ItemStream) | Single items, in order |
 | [`ALGO_VERSION`](permutations.md#trailmix.ALGO_VERSION) | Version of the order |
 | [`trailmix.torch.LineageBatchSampler`](torch.md#trailmix.torch.LineageBatchSampler) | The batches of a run for a PyTorch `DataLoader` |
 

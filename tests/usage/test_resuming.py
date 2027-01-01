@@ -31,7 +31,8 @@ def test_save_and_resume(tmp_path: Path) -> None:
     state = json.loads(checkpoint.read_text())
 
     run = TrainingRun(n=1000, seed=42, batch_size=4)
-    stream = run.stream().load_state_dict(state)
+    run = run.load_state_dict(state)
+    stream = run.stream(start_step=state["step"])
 
     assert stream.step == 100
     # --8<-- [end:resume]
@@ -45,9 +46,9 @@ def test_save_the_step_that_was_trained() -> None:
     prefetched = [next(stream) for _ in range(10)]
     trained_steps = 3  # The other 7 batches are still waiting.
 
-    state = stream.run.state_dict(step=trained_steps)
+    state = run.state_dict(step=trained_steps)
 
-    resumed = run.stream().load_state_dict(state)
+    resumed = run.load_state_dict(state).stream(start_step=state["step"])
     assert next(resumed) == prefetched[3]
     # --8<-- [end:read_ahead]
 
@@ -57,10 +58,11 @@ def test_resume_on_other_hardware() -> None:
     old_run = TrainingRun(n=1000, seed=42, batch_size=4, world_size=2)
     state = old_run.state_dict(step=100)
 
-    new_run = TrainingRun(n=1000, seed=42, batch_size=8, world_size=3)
-    stream = new_run.stream(rank=0).load_state_dict(state)
-    run = stream.run
+    run = TrainingRun(n=1000, seed=42, batch_size=8, world_size=3)
+    run = run.load_state_dict(state)
+    stream = run.stream(rank=0, start_step=state["step"])
 
+    assert len(next(stream)) == 8
     assert run.locate(step=99) == old_run.locate(step=99)
     assert len(run.locate(step=100).batches) == 3
     # --8<-- [end:other_layout]
@@ -89,7 +91,7 @@ def test_a_state_of_another_dataset_is_refused() -> None:
     grown = TrainingRun(n=1200, seed=42, batch_size=4)
 
     with pytest.raises(ValueError, match="the state has n=1000") as error:
-        grown.stream().load_state_dict(state)
+        grown.load_state_dict(state)
     # --8<-- [end:other_dataset]
     assert str(error.value) == (OUTPUT / "other_dataset.txt").read_text().strip()
 

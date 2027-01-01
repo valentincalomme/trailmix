@@ -62,7 +62,7 @@ Lookups are computed from the parameters, and not recorded. Check these in order
 
 1. The batches came from this package, and nothing else shuffled the dataset. For example, a Hugging Face dataset was not shuffled first.
 2. The step counts batches over all epochs, and not optimizer updates or steps within an epoch.
-3. You ask the run that was trained. After loading a state, that is `stream.run` or `sampler.run`, because the run that you described again doesn't know the steps before the change.
+3. You ask the run that was trained. After loading a state, that is the run that `load_state_dict` returned, or `sampler.run` with PyTorch. The run that you described again doesn't know the steps before the change.
 4. The dataset still has its records in the same order.
 5. The loader doesn't use `in_order=False`.
 

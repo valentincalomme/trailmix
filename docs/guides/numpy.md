@@ -24,7 +24,7 @@ All examples on this page start with:
 |---|---|
 | `run.batch(step, rank)` | `run.schedule(step, count, rank)` |
 | `permutation.at(position)` | `permutation.at_batch(positions)` |
-| `permutation.index_of(item)` | `permutation.index_of_batch(items)` |
+| `permutation.position_of(item)` | `permutation.position_of_batch(items)` |
 
 ## Read batches from a memory-mapped file
 

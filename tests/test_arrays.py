@@ -9,7 +9,7 @@ pytest.importorskip("numpy")
 
 import numpy as np
 
-from trailmix import PermutationStream, SeekablePermutation, TrainingRun
+from trailmix import EpochPermutations, SeekablePermutation, TrainingRun
 
 SIZES = [1, 2, 3, 1000, 1024, 1025, 2**16 + 1, 2**33, 2**63, 2**63 + 1, 2**64]
 
@@ -25,16 +25,16 @@ class TestItems:
         values = random.integers(0, n - 1, 300, dtype=np.uint64, endpoint=True)
         items = permutation.at_batch(values)
         assert items.tolist() == [permutation.at(int(value)) for value in values]
-        assert permutation.index_of_batch(items).tolist() == values.tolist()
+        assert permutation.position_of_batch(items).tolist() == values.tolist()
 
     @pytest.mark.parametrize("n", [1025, 40_000, 65_537])
     def test_of_all_positions_are_every_item_once(self, n: int) -> None:
         """These arrays are handled in several parts, which must not overlap."""
-        items = PermutationStream(n, seed=3).at_batch(1, np.arange(n))
+        items = EpochPermutations(n, seed=3).at_batch(1, np.arange(n))
         assert np.array_equal(np.sort(items), np.arange(n))
 
     def test_belong_to_their_epoch(self) -> None:
-        permutations = PermutationStream(5000, seed=3)
+        permutations = EpochPermutations(5000, seed=3)
         items = permutations.at_batch(2, [0, 1, 4999])
         assert items.tolist() == [permutations.at(2, i) for i in (0, 1, 4999)]
         assert permutations.position_of_batch(2, items).tolist() == [0, 1, 4999]
@@ -93,7 +93,7 @@ class TestMistakes:
         with pytest.raises(IndexError, match="all values must be in"):
             permutation.at_batch(values)
         with pytest.raises(ValueError, match="all values must be in"):
-            permutation.index_of_batch(values)
+            permutation.position_of_batch(values)
 
     @pytest.mark.parametrize("values", [[0.0], [True], ["1"], [None]])
     def test_values_that_are_not_integers(self, values: Any) -> None:

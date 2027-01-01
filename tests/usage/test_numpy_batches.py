@@ -42,7 +42,7 @@ def test_assign_many_visitors_to_a_group() -> None:
     visitors = SeekablePermutation(n=1_000_000, seed=2026)
 
     everyone = np.arange(1_000_000)
-    in_treatment = visitors.index_of_batch(everyone) < 50_000
+    in_treatment = visitors.position_of_batch(everyone) < 50_000
 
     assert in_treatment.sum() == 50_000  # Exactly 5%, not about 5%.
     # --8<-- [end:assign]

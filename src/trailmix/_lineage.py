@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 from trailmix._batches import BatchStream
 from trailmix._core import DEFAULT_ROUNDS
-from trailmix._epochs import PermutationStream
+from trailmix._epochs import EpochPermutations
 from trailmix._layout import BatchLayout, Remainder
-from trailmix._state import check_state
+from trailmix._state import check_same, check_state
 from trailmix._version import ALGO_VERSION
 
 if TYPE_CHECKING:
@@ -104,13 +104,13 @@ class TrainingRun:
             drop_last: Whether each rank leaves out a last batch that is not full.
             rounds: See `SeekablePermutation`.
         """
-        self._permutations = PermutationStream(n, seed, rounds=rounds)
+        self._permutations = EpochPermutations(n, seed, rounds=rounds)
         layout = BatchLayout(batch_size, world_size, remainder, drop_last)
         self._check_layout(layout)
         self._segments: tuple[Segment, ...] = (Segment(0, 0, 0, layout),)
 
     @property
-    def permutations(self) -> PermutationStream:
+    def permutations(self) -> EpochPermutations:
         """The order of the items in each epoch, independent of the layout."""
         return self._permutations
 
@@ -331,6 +331,30 @@ class TrainingRun:
                 if segment.start_step <= step
             ],
         }
+
+    def load_state_dict(self, state: Mapping[str, Any]) -> TrainingRun:
+        """Return the run that continues from a saved state.
+
+        The batch size, number of ranks and policies of this run apply from the
+        saved step on. Earlier steps keep the ones they were trained with. This run
+        itself does not change, so use the one that is returned:
+
+            run = run.load_state_dict(state)
+            stream = run.stream(rank, start_step=state["step"])
+
+        Raises `ValueError` if the state belongs to another order or is invalid.
+        """
+        saved = type(self).from_state_dict(state)
+        permutations = self._permutations
+        check_same(
+            state,
+            {
+                "n": permutations.n,
+                "seed": permutations.seed,
+                "rounds": permutations.rounds,
+            },
+        )
+        return saved.resume(state["step"], **asdict(self.layout))
 
     @classmethod
     def from_state_dict(cls, state: Mapping[str, Any]) -> TrainingRun:

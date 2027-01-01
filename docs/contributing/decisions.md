@@ -61,9 +61,19 @@ These are the choices that shape trailmix, with their reasons and their price. I
 
 *Working choice.* A state is refused for another number of items, seed or number of rounds, and when it has keys that the package doesn't know. A wrong answer about lineage is worse than an error. The price is that a dataset that grew needs a new run.
 
+### A state is loaded into the run
+
+*Decided.* `run.load_state_dict` returns the run with its whole history, and the streams come from that run. In an earlier trial version the stream loaded the state. The run that it was made from then gave wrong answers about the steps before a change of layout, without an error. The price is that you have to keep the returned run, and start the stream at the saved step yourself. The PyTorch sampler still loads a state itself, because `StatefulDataLoader` needs that.
+
 ### You count the trained steps
 
 *Working choice.* Loaders read ahead, so only the training loop knows which batches were used. This is why a state takes a step, and why the PyTorch sampler has no `set_epoch`. The price is that you have to call `start_from` after leaving an epoch early.
+
+## Names
+
+### One word for one thing
+
+*Decided.* The lookup from an item to its position is `position_of` everywhere. A step is always a batch on every rank, so the stream of single items counts in items: `start_item` and `items_done`. `EpochPermutations` holds an order for each epoch, and only what you iterate over is called a stream.
 
 ## How we work
 

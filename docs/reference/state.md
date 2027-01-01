@@ -19,6 +19,6 @@ Each segment has the first step it applies to, and the four settings of a [`Batc
 
 The state does not contain a rank, the number of loader workers, or anything about the content of the dataset. Its size depends on the number of layout changes, not on `n`.
 
-`IndexStream.state_dict` has no `segments`, and its `step` counts single items.
+`ItemStream.state_dict` has no `segments`, and has `items_done` instead of `step`: the number of items given, over all epochs.
 
 A state with missing or unknown keys is refused.

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from trailmix import ItemUse, PermutationStream, TrainingRun
+from trailmix import EpochPermutations, ItemUse, TrainingRun
 
 
 class TestRemainder:
@@ -77,6 +77,13 @@ class TestLayoutChange:
         with subtests.test("the next step is different"):
             assert after.locate(10) != before.locate(10)
 
+    def test_can_end_the_epoch_early(self) -> None:
+        """Two items are left, which is too few for a full batch of four."""
+        run = TrainingRun(10, seed=3, batch_size=2)
+        run = run.resume(4, batch_size=4, drop_last=True)
+        assert run.end_of_epoch(3) == 4
+        assert run.epoch_of(4) == 1
+
     def test_is_forgotten_when_you_go_back_before_it(self) -> None:
         """An earlier checkpoint knows nothing of what came after."""
         run = TrainingRun(1000, seed=1, batch_size=8)
@@ -100,7 +107,7 @@ class TestOrder:
             for slot in zip(*run.locate(step).batches, strict=True)
             for item in slot
         ]
-        assert used == [PermutationStream(64, 5).at(0, i) for i in range(64)]
+        assert used == [EpochPermutations(64, 5).at(0, i) for i in range(64)]
 
     def test_is_divided_over_the_ranks_as_before(self) -> None:
         """Another division needs a new `ALGO_VERSION`, just like another order."""
