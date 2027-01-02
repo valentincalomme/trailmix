@@ -10,6 +10,15 @@ A saved state only works with the order that it was saved with. Its `algo_versio
 
 <!-- towncrier release notes start -->
 
+## 0.1.0 (2027-01-02)
+
+### Added
+
+- Add instructions for coding agents, as an Agent Skill in the package. `uvx library-skills` gives them to your agent. ([#33](https://github.com/valentincalomme/trailmix/pull/33))
+- Add a readable text for `BatchStream`, `ItemStream` and `LineageBatchSampler` when they are printed, with the order, the rank and the place in it. ([#29](https://github.com/valentincalomme/trailmix/pull/29))
+- Add `Remainder`, the type of the setting `remainder`, for code that passes it on. ([#30](https://github.com/valentincalomme/trailmix/pull/30))
+
+
 ## 0.1.0rc0 (2027-01-01)
 
 ### Added
